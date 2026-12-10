@@ -1,3 +1,5 @@
+import java.util.Objects;
+
 /**
  * Клас для опису працівника
  * Містить ПІБ, посаду, зарплату та стаж роботи
@@ -98,5 +100,52 @@ public class Employee {
             throw new IllegalArgumentException("Стаж не може бути від'ємним");
         }
         this.experience = experience;
+    }
+
+    /**
+     * Повертає текстове представлення працівника
+     *
+     * @return інформація про працівника
+     */
+    @Override
+    public String toString() {
+        return "Employee{fullName='" + fullName
+                + "', position='" + position
+                + "', salary=" + salary
+                + ", experience=" + experience + "}";
+    }
+
+    /**
+     * Порівнює двох працівників за значеннями всіх полів
+     *
+     * @param obj об'єкт для порівняння
+     * @return true, якщо всі поля однакові
+     */
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+
+        if (obj == null || getClass() != obj.getClass()) {
+            return false;
+        }
+
+        Employee other = (Employee) obj;
+
+        return Double.compare(salary, other.salary) == 0
+                && experience == other.experience
+                && Objects.equals(fullName, other.fullName)
+                && Objects.equals(position, other.position);
+    }
+
+    /**
+     * Повертає хеш-код, узгоджений з equals
+     *
+     * @return хеш-код працівника
+     */
+    @Override
+    public int hashCode() {
+        return Objects.hash(fullName, position, salary, experience);
     }
 }
