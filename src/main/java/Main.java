@@ -15,32 +15,96 @@ public class Main {
         Scanner scanner = new Scanner(System.in);
         ArrayList<Employee> employees = new ArrayList<>();
 
-        System.out.print("Введіть кількість працівників: ");
-        int count = Integer.parseInt(scanner.nextLine().trim());
+        int count = readInt(scanner, "Введіть кількість працівників: ", 1);
 
         for (int i = 1; i <= count; i++) {
             System.out.println("\nПрацівник №" + i);
 
-            System.out.print("ПІБ: ");
-            String fullName = scanner.nextLine();
-
-            System.out.print("Посада: ");
-            String position = scanner.nextLine();
-
-            System.out.print("Зарплата: ");
-            double salary = Double.parseDouble(scanner.nextLine().trim());
-
-            System.out.print("Стаж (років): ");
-            int experience = Integer.parseInt(scanner.nextLine().trim());
+            String fullName = readText(scanner, "ПІБ: ");
+            String position = readText(scanner, "Посада: ");
+            double salary = readDouble(scanner, "Зарплата: ", 0);
+            int experience = readInt(scanner, "Стаж (років): ", 0);
 
             employees.add(new Employee(fullName, position, salary, experience));
         }
 
-        System.out.println("\nСписок працівників:");
+        System.out.println("\nСписок працівників (" + employees.size() + "):");
         for (Employee employee : employees) {
             System.out.println(employee);
         }
 
         scanner.close();
+    }
+
+    /**
+     * Зчитує непорожній текст; повторює запит, поки рядок порожній
+     *
+     * @param scanner сканер для введення
+     * @param prompt текст запиту
+     * @return введений текст без зайвих пробілів
+     */
+    private static String readText(Scanner scanner, String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String value = scanner.nextLine().trim();
+
+            if (!value.isEmpty()) {
+                return value;
+            }
+            System.out.println("Помилка! Поле не може бути порожнім");
+        }
+    }
+
+    /**
+     * Зчитує ціле число, не менше за min; повторює запит при помилці
+     *
+     * @param scanner сканер для введення
+     * @param prompt текст запиту
+     * @param min мінімально допустиме значення
+     * @return введене число
+     */
+    private static int readInt(Scanner scanner, String prompt, int min) {
+        while (true) {
+            System.out.print(prompt);
+            String value = scanner.nextLine().trim();
+
+            try {
+                int number = Integer.parseInt(value);
+
+                if (number >= min) {
+                    return number;
+                }
+                System.out.println("Помилка! Число має бути не менше " + min);
+            } catch (NumberFormatException e) {
+                System.out.println("Помилка! Введіть ціле число");
+            }
+        }
+    }
+
+    /**
+     * Зчитує дробове число, не менше за min; кома теж допускається
+     * Повторює запит при помилці
+     *
+     * @param scanner сканер для введення
+     * @param prompt текст запиту
+     * @param min мінімально допустиме значення
+     * @return введене число
+     */
+    private static double readDouble(Scanner scanner, String prompt, double min) {
+        while (true) {
+            System.out.print(prompt);
+            String value = scanner.nextLine().trim().replace(',', '.');
+
+            try {
+                double number = Double.parseDouble(value);
+
+                if (Double.isFinite(number) && number >= min) {
+                    return number;
+                }
+                System.out.println("Помилка! Число має бути не менше " + min);
+            } catch (NumberFormatException e) {
+                System.out.println("Помилка! Введіть число");
+            }
+        }
     }
 }
