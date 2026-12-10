@@ -3,37 +3,96 @@ import java.util.Scanner;
 
 /**
  * Драйвер програми для роботи з працівниками
- * Створює список працівників, кількість яких вводить користувач,
- * та виводить інформацію про кожного
+ * Реалізує консольне меню: створення працівника, виведення списку, вихід
  */
 public class Main {
 
     /**
      * Точка входу в програму
+     *
+     * @param args аргументи командного рядка (не використовуються)
      */
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         ArrayList<Employee> employees = new ArrayList<>();
 
-        int count = readInt(scanner, "Введіть кількість працівників: ", 1);
+        while (true) {
+            printMenu();
+            String choice = scanner.nextLine().trim();
 
-        for (int i = 1; i <= count; i++) {
-            System.out.println("\nПрацівник №" + i);
+            switch (choice) {
+                case "1":
+                    createEmployee(scanner, employees);
+                    break;
+                case "2":
+                    printAll(employees);
+                    break;
+                case "3":
+                    System.out.println("Роботу завершено");
+                    scanner.close();
+                    return;
+                default:
+                    System.out.println("Помилка! Виберіть пункт від 1 до 3");
+            }
+        }
+    }
 
-            String fullName = readText(scanner, "ПІБ: ");
-            String position = readText(scanner, "Посада: ");
-            double salary = readDouble(scanner, "Зарплата: ", 0);
-            int experience = readInt(scanner, "Стаж (років): ", 0);
+    /**
+     * Виводить головне меню
+     */
+    private static void printMenu() {
+        System.out.println("\n МЕНЮ ПРОГРАМИ");
+        System.out.println("1. Створити нового працівника");
+        System.out.println("2. Вивести інформацію про всіх працівників");
+        System.out.println("3. Завершити роботу");
+        System.out.print("Виберіть дію: ");
+    }
 
-            employees.add(new Employee(fullName, position, salary, experience));
+    /**
+     * Зчитує дані працівника та додає його до списку
+     * Якщо конструктор кидає виняток, працівник не додається,
+     * а програма продовжує роботу
+     *
+     * @param scanner сканер для введення
+     * @param employees список працівників
+     */
+    private static void createEmployee(Scanner scanner,
+                                       ArrayList<Employee> employees) {
+        String fullName = readText(scanner, "ПІБ: ");
+        String position = readText(scanner, "Посада: ");
+        double salary = readDouble(scanner, "Зарплата: ");
+        int experience = readInt(scanner, "Стаж (років): ");
+        int age = readInt(scanner, "Вік: ");
+        String email = readText(scanner, "Email: ");
+
+        try {
+            Employee employee = new Employee(fullName, position, salary,
+                    experience, age, email);
+            employees.add(employee);
+            System.out.println("Працівника успішно створено:");
+            System.out.println(employee);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка! " + e.getMessage());
+            System.out.println("Працівника не створено");
+        }
+    }
+
+    /**
+     * Виводить інформацію про всіх працівників
+     *
+     * @param employees список працівників
+     */
+    private static void printAll(ArrayList<Employee> employees) {
+        if (employees.isEmpty()) {
+            System.out.println("Список працівників порожній");
+            return;
         }
 
         System.out.println("\nСписок працівників (" + employees.size() + "):");
+        int index = 1;
         for (Employee employee : employees) {
-            System.out.println(employee);
+            System.out.println(index++ + ". " + employee);
         }
-
-        scanner.close();
     }
 
     /**
@@ -56,25 +115,19 @@ public class Main {
     }
 
     /**
-     * Зчитує ціле число, не менше за min; повторює запит при помилці
+     * Зчитує ціле число; повторює запит при нечисловому введенні
      *
      * @param scanner сканер для введення
      * @param prompt текст запиту
-     * @param min мінімально допустиме значення
      * @return введене число
      */
-    private static int readInt(Scanner scanner, String prompt, int min) {
+    private static int readInt(Scanner scanner, String prompt) {
         while (true) {
             System.out.print(prompt);
             String value = scanner.nextLine().trim();
 
             try {
-                int number = Integer.parseInt(value);
-
-                if (number >= min) {
-                    return number;
-                }
-                System.out.println("Помилка! Число має бути не менше " + min);
+                return Integer.parseInt(value);
             } catch (NumberFormatException e) {
                 System.out.println("Помилка! Введіть ціле число");
             }
@@ -82,26 +135,20 @@ public class Main {
     }
 
     /**
-     * Зчитує дробове число, не менше за min; кома теж допускається
-     * Повторює запит при помилці
+     * Зчитує дробове число (кома теж допускається);
+     * повторює запит при нечисловому введенні
      *
      * @param scanner сканер для введення
      * @param prompt текст запиту
-     * @param min мінімально допустиме значення
      * @return введене число
      */
-    private static double readDouble(Scanner scanner, String prompt, double min) {
+    private static double readDouble(Scanner scanner, String prompt) {
         while (true) {
             System.out.print(prompt);
             String value = scanner.nextLine().trim().replace(',', '.');
 
             try {
-                double number = Double.parseDouble(value);
-
-                if (Double.isFinite(number) && number >= min) {
-                    return number;
-                }
-                System.out.println("Помилка! Число має бути не менше " + min);
+                return Double.parseDouble(value);
             } catch (NumberFormatException e) {
                 System.out.println("Помилка! Введіть число");
             }

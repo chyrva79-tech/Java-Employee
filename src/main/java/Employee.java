@@ -2,13 +2,20 @@ import java.util.Objects;
 
 /**
  * Клас для опису працівника
- * Містить ПІБ, посаду, зарплату та стаж роботи
+ * Містить ПІБ, посаду, зарплату, стаж роботи, вік та електронну пошту
  */
 public class Employee {
+    private static final int MIN_AGE = 16;
+    private static final int MAX_AGE = 100;
+    private static final int MAX_EXPERIENCE = 70;
+    private static final int MAX_TEXT_LENGTH = 100;
+
     private String fullName;
     private String position;
     private double salary;
     private int experience;
+    private int age;
+    private String email;
 
     /**
      * Створює новий об'єкт працівника
@@ -17,13 +24,18 @@ public class Employee {
      * @param position посада
      * @param salary зарплата
      * @param experience стаж роботи (років)
+     * @param age вік працівника
+     * @param email електронна пошта
+     * @throws IllegalArgumentException якщо хоча б один параметр некоректний
      */
-    public Employee(String fullName, String position,
-                    double salary, int experience) {
+    public Employee(String fullName, String position, double salary,
+                    int experience, int age, String email) {
         setFullName(fullName);
         setPosition(position);
         setSalary(salary);
         setExperience(experience);
+        setAge(age);
+        setEmail(email);
     }
 
     /**
@@ -36,13 +48,10 @@ public class Employee {
     /**
      * Встановлює ПІБ працівника
      *
-     * @throws IllegalArgumentException якщо ПІБ порожнє
+     * @throws IllegalArgumentException якщо ПІБ порожнє або задовге
      */
     public void setFullName(String fullName) {
-        if (fullName == null || fullName.trim().isEmpty()) {
-            throw new IllegalArgumentException("ПІБ не може бути порожнім");
-        }
-        this.fullName = fullName.trim();
+        this.fullName = checkText(fullName, "ПІБ");
     }
 
     /**
@@ -55,13 +64,10 @@ public class Employee {
     /**
      * Встановлює посаду працівника
      *
-     * @throws IllegalArgumentException якщо посада порожня
+     * @throws IllegalArgumentException якщо посада порожня або задовга
      */
     public void setPosition(String position) {
-        if (position == null || position.trim().isEmpty()) {
-            throw new IllegalArgumentException("Посада не може бути порожньою");
-        }
-        this.position = position.trim();
+        this.position = checkText(position, "Посада");
     }
 
     /**
@@ -74,10 +80,10 @@ public class Employee {
     /**
      * Встановлює зарплату працівника
      *
-     * @throws IllegalArgumentException якщо зарплата від'ємна
+     * @throws IllegalArgumentException якщо зарплата від'ємна або не є числом
      */
     public void setSalary(double salary) {
-        if (salary < 0) {
+        if (!Double.isFinite(salary) || salary < 0) {
             throw new IllegalArgumentException("Зарплата не може бути від'ємною");
         }
         this.salary = salary;
@@ -93,13 +99,86 @@ public class Employee {
     /**
      * Встановлює стаж роботи (років)
      *
-     * @throws IllegalArgumentException якщо стаж від'ємний
+     * @throws IllegalArgumentException якщо стаж поза межами 0..70
      */
     public void setExperience(int experience) {
-        if (experience < 0) {
-            throw new IllegalArgumentException("Стаж не може бути від'ємним");
+        if (experience < 0 || experience > MAX_EXPERIENCE) {
+            throw new IllegalArgumentException(
+                    "Стаж має бути від 0 до " + MAX_EXPERIENCE + " років");
         }
         this.experience = experience;
+    }
+
+    /**
+     * Повертає вік працівника
+     */
+    public int getAge() {
+        return age;
+    }
+
+    /**
+     * Встановлює вік працівника
+     *
+     * @throws IllegalArgumentException якщо вік поза межами 16..100
+     */
+    public void setAge(int age) {
+        if (age < MIN_AGE || age > MAX_AGE) {
+            throw new IllegalArgumentException(
+                    "Вік має бути від " + MIN_AGE + " до " + MAX_AGE);
+        }
+        this.age = age;
+    }
+
+    /**
+     * Повертає електронну пошту працівника
+     */
+    public String getEmail() {
+        return email;
+    }
+
+    /**
+     * Встановлює електронну пошту працівника
+     * Пошта повинна мати вигляд name@domain.zone без пробілів
+     *
+     * @throws IllegalArgumentException якщо пошта порожня або некоректна
+     */
+    public void setEmail(String email) {
+        if (email == null || email.trim().isEmpty()) {
+            throw new IllegalArgumentException("Email не може бути порожнім");
+        }
+
+        String value = email.trim();
+        int atIndex = value.indexOf('@');
+        int dotIndex = value.lastIndexOf('.');
+
+        if (value.contains(" ") || atIndex <= 0
+                || atIndex != value.lastIndexOf('@')
+                || dotIndex < atIndex + 2
+                || dotIndex == value.length() - 1) {
+            throw new IllegalArgumentException(
+                    "Некоректний email (приклад: name@gmail.com)");
+        }
+        this.email = value;
+    }
+
+    /**
+     * Перевіряє текстове поле: не порожнє і не довше 100 символів
+     *
+     * @param value значення для перевірки
+     * @param fieldName назва поля для повідомлення про помилку
+     * @return значення без зайвих пробілів
+     * @throws IllegalArgumentException якщо значення некоректне
+     */
+    private static String checkText(String value, String fieldName) {
+        if (value == null || value.trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Поле \"" + fieldName + "\" не може бути порожнім");
+        }
+        if (value.trim().length() > MAX_TEXT_LENGTH) {
+            throw new IllegalArgumentException("Поле \"" + fieldName
+                    + "\" не може бути довшим за " + MAX_TEXT_LENGTH + " символів");
+        }
+        return value.trim();
     }
 
     /**
@@ -112,7 +191,9 @@ public class Employee {
         return "Employee{fullName='" + fullName
                 + "', position='" + position
                 + "', salary=" + salary
-                + ", experience=" + experience + "}";
+                + ", experience=" + experience
+                + ", age=" + age
+                + ", email='" + email + "'}";
     }
 
     /**
@@ -135,8 +216,10 @@ public class Employee {
 
         return Double.compare(salary, other.salary) == 0
                 && experience == other.experience
+                && age == other.age
                 && Objects.equals(fullName, other.fullName)
-                && Objects.equals(position, other.position);
+                && Objects.equals(position, other.position)
+                && Objects.equals(email, other.email);
     }
 
     /**
@@ -146,6 +229,6 @@ public class Employee {
      */
     @Override
     public int hashCode() {
-        return Objects.hash(fullName, position, salary, experience);
+        return Objects.hash(fullName, position, salary, experience, age, email);
     }
 }
