@@ -71,6 +71,8 @@ public class Main {
             employees.add(employee);
             System.out.println("Працівника успішно створено:");
             System.out.println(employee);
+            System.out.println("Усього створено об'єктів Employee: "
+                    + Employee.getCreatedCount());
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка! " + e.getMessage());
             System.out.println("Працівника не створено");
@@ -89,6 +91,8 @@ public class Main {
         }
 
         System.out.println("\nСписок працівників (" + employees.size() + "):");
+        System.out.println("Усього створено об'єктів Employee: "
+                + Employee.getCreatedCount());
         int index = 1;
         for (Employee employee : employees) {
             System.out.println(index++ + ". " + employee);
