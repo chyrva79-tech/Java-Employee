@@ -108,4 +108,65 @@ class EmployeeTest {
         });
         assertEquals(3, employee.getExperience());
     }
+
+    /**
+     * Конструктор копіювання створює рівний, але окремий об'єкт
+     */
+    @Test
+    void shouldCreateEqualCopyWithCopyConstructor() {
+        Employee original = createValidEmployee();
+        Employee copy = new Employee(original);
+
+        assertEquals(original, copy);
+        assertNotSame(original, copy);
+
+        copy.setSalary(30000);
+        assertEquals(25000.0, original.getSalary());
+    }
+
+    /**
+     * Копіювання null викликає виняток
+     */
+    @Test
+    void shouldThrowExceptionWhenCopyNull() {
+        assertThrows(IllegalArgumentException.class, () -> {
+            new Employee(null);
+        });
+    }
+
+    /**
+     * Статичний лічильник збільшується при створенні та копіюванні
+     */
+    @Test
+    void shouldIncreaseCounterWhenEmployeeCreated() {
+        int before = Employee.getCreatedCount();
+
+        Employee employee = createValidEmployee();
+        new Employee(employee);
+
+        assertEquals(before + 2, Employee.getCreatedCount());
+    }
+
+    /**
+     * Невдале створення не збільшує статичний лічильник
+     */
+    @Test
+    void shouldNotIncreaseCounterWhenCreationFails() {
+        int before = Employee.getCreatedCount();
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            new Employee("Іван", Position.TESTER, 1000, 1, 5, "ivan@gmail.com");
+        });
+
+        assertEquals(before, Employee.getCreatedCount());
+    }
+
+    /**
+     * Перелік Position містить назви посад українською
+     */
+    @Test
+    void shouldReturnPositionTitle() {
+        assertEquals("Розробник", Position.DEVELOPER.getTitle());
+        assertEquals(Position.MANAGER, Position.valueOf("MANAGER"));
+    }
 }
