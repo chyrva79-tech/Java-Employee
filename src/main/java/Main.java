@@ -2,10 +2,11 @@ import java.util.ArrayList;
 import java.util.Scanner;
 
 /**
- * Драйвер програми для роботи з працівниками
- * Реалізує консольне меню: створення працівника, виведення списку, вихід
+ * Драйвер програми для роботи з працівниками відділу
+ * Реалізує консольне меню: створення, виведення, копіювання працівника
  */
 public class Main {
+    private static final String DEPARTMENT_NAME = "IT-відділ";
 
     /**
      * Точка входу в програму
@@ -14,7 +15,9 @@ public class Main {
      */
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
-        ArrayList<Employee> employees = new ArrayList<>();
+        Department department = new Department(DEPARTMENT_NAME);
+
+        printHeader();
 
         while (true) {
             printMenu();
@@ -22,19 +25,34 @@ public class Main {
 
             switch (choice) {
                 case "1":
-                    createEmployee(scanner, employees);
+                    createEmployee(scanner, department);
                     break;
                 case "2":
-                    printAll(employees);
+                    printAll(department);
                     break;
                 case "3":
+                    copyEmployee(scanner, department);
+                    break;
+                case "4":
                     System.out.println("Роботу завершено");
                     scanner.close();
                     return;
                 default:
-                    System.out.println("Помилка! Виберіть пункт від 1 до 3");
+                    System.out.println("Помилка! Виберіть пункт від 1 до 4");
             }
         }
+    }
+
+    /**
+     * Виводить інформаційну шапку програми
+     */
+    private static void printHeader() {
+        System.out.println("==============================================");
+        System.out.println(" Практична робота №6");
+        System.out.println(" Статичні члени, агрегація, перерахування");
+        System.out.println(" Варіант 4: клас Employee, відділ Department");
+        System.out.println(" Виконав: ПІБ, група");
+        System.out.println("==============================================");
     }
 
     /**
@@ -44,20 +62,20 @@ public class Main {
         System.out.println("\n МЕНЮ ПРОГРАМИ");
         System.out.println("1. Створити нового працівника");
         System.out.println("2. Вивести інформацію про всіх працівників");
-        System.out.println("3. Завершити роботу");
+        System.out.println("3. Скопіювати працівника");
+        System.out.println("4. Завершити роботу");
         System.out.print("Виберіть дію: ");
     }
 
     /**
-     * Зчитує дані працівника та додає його до списку
+     * Зчитує дані працівника та додає його до відділу
      * Якщо конструктор кидає виняток, працівник не додається,
      * а програма продовжує роботу
      *
      * @param scanner сканер для введення
-     * @param employees список працівників
+     * @param department відділ
      */
-    private static void createEmployee(Scanner scanner,
-                                       ArrayList<Employee> employees) {
+    private static void createEmployee(Scanner scanner, Department department) {
         String fullName = readText(scanner, "ПІБ: ");
         Position position = readPosition(scanner);
         double salary = readDouble(scanner, "Зарплата: ");
@@ -68,11 +86,10 @@ public class Main {
         try {
             Employee employee = new Employee(fullName, position, salary,
                     experience, age, email);
-            employees.add(employee);
+            department.addEmployee(employee);
             System.out.println("Працівника успішно створено:");
             System.out.println(employee);
-            System.out.println("Усього створено об'єктів Employee: "
-                    + Employee.getCreatedCount());
+            printCreatedCount();
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка! " + e.getMessage());
             System.out.println("Працівника не створено");
@@ -80,23 +97,64 @@ public class Main {
     }
 
     /**
-     * Виводить інформацію про всіх працівників
+     * Створює копію обраного працівника конструктором копіювання
+     * та додає її до відділу
      *
-     * @param employees список працівників
+     * @param scanner сканер для введення
+     * @param department відділ
      */
-    private static void printAll(ArrayList<Employee> employees) {
-        if (employees.isEmpty()) {
+    private static void copyEmployee(Scanner scanner, Department department) {
+        if (department.getEmployeeCount() == 0) {
+            System.out.println("Список працівників порожній, копіювати нікого");
+            return;
+        }
+
+        printAll(department);
+        int number = readInt(scanner, "Номер працівника для копіювання: ");
+
+        try {
+            Employee original = department.getEmployee(number);
+            Employee copy = new Employee(original);
+            department.addEmployee(copy);
+
+            System.out.println("Копію створено:");
+            System.out.println(copy);
+            System.out.println("Копія дорівнює оригіналу (equals): "
+                    + copy.equals(original));
+            System.out.println("Це той самий об'єкт (==): " + (copy == original));
+            printCreatedCount();
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка! " + e.getMessage());
+        }
+    }
+
+    /**
+     * Виводить інформацію про відділ та всіх його працівників
+     *
+     * @param department відділ
+     */
+    private static void printAll(Department department) {
+        System.out.println("\n" + department);
+
+        if (department.getEmployeeCount() == 0) {
             System.out.println("Список працівників порожній");
             return;
         }
 
-        System.out.println("\nСписок працівників (" + employees.size() + "):");
-        System.out.println("Усього створено об'єктів Employee: "
-                + Employee.getCreatedCount());
+        ArrayList<Employee> employees = department.getEmployees();
         int index = 1;
         for (Employee employee : employees) {
             System.out.println(index++ + ". " + employee);
         }
+        printCreatedCount();
+    }
+
+    /**
+     * Виводить значення статичного лічильника створених об'єктів
+     */
+    private static void printCreatedCount() {
+        System.out.println("Усього створено об'єктів Employee: "
+                + Employee.getCreatedCount());
     }
 
     /**
