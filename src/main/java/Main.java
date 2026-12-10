@@ -24,8 +24,11 @@ public class Main {
             String position = readText(scanner, "Посада: ");
             double salary = readDouble(scanner, "Зарплата: ", 0);
             int experience = readInt(scanner, "Стаж (років): ", 0);
+            int age = readInt(scanner, "Вік: ", 0);
+            String email = readText(scanner, "Email: ");
 
-            employees.add(new Employee(fullName, position, salary, experience));
+            employees.add(new Employee(fullName, position, salary,
+                    experience, age, email));
         }
 
         System.out.println("\nСписок працівників (" + employees.size() + "):");
