@@ -59,7 +59,7 @@ public class Main {
     private static void createEmployee(Scanner scanner,
                                        ArrayList<Employee> employees) {
         String fullName = readText(scanner, "ПІБ: ");
-        String position = readText(scanner, "Посада: ");
+        Position position = readPosition(scanner);
         double salary = readDouble(scanner, "Зарплата: ");
         int experience = readInt(scanner, "Стаж (років): ");
         int age = readInt(scanner, "Вік: ");
@@ -96,6 +96,32 @@ public class Main {
         int index = 1;
         for (Employee employee : employees) {
             System.out.println(index++ + ". " + employee);
+        }
+    }
+
+    /**
+     * Виводить список посад і зчитує номер обраної
+     * Повторює запит, поки номер некоректний
+     *
+     * @param scanner сканер для введення
+     * @return обрана посада
+     */
+    private static Position readPosition(Scanner scanner) {
+        Position[] positions = Position.values();
+
+        System.out.println("Посади:");
+        for (int i = 0; i < positions.length; i++) {
+            System.out.println((i + 1) + ". " + positions[i].getTitle());
+        }
+
+        while (true) {
+            int number = readInt(scanner, "Виберіть посаду: ");
+
+            if (number >= 1 && number <= positions.length) {
+                return positions[number - 1];
+            }
+            System.out.println("Помилка! Виберіть номер від 1 до "
+                    + positions.length);
         }
     }
 

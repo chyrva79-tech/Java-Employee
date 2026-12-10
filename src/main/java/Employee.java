@@ -14,7 +14,7 @@ public class Employee {
     private static int createdCount = 0;
 
     private String fullName;
-    private String position;
+    private Position position;
     private double salary;
     private int experience;
     private int age;
@@ -24,14 +24,14 @@ public class Employee {
      * Створює новий об'єкт працівника
      *
      * @param fullName ПІБ працівника
-     * @param position посада
+     * @param position посада (значення переліку Position)
      * @param salary зарплата
      * @param experience стаж роботи (років)
      * @param age вік працівника
      * @param email електронна пошта
      * @throws IllegalArgumentException якщо хоча б один параметр некоректний
      */
-    public Employee(String fullName, String position, double salary,
+    public Employee(String fullName, Position position, double salary,
                     int experience, int age, String email) {
         setFullName(fullName);
         setPosition(position);
@@ -98,17 +98,20 @@ public class Employee {
     /**
      * Повертає посаду працівника
      */
-    public String getPosition() {
+    public Position getPosition() {
         return position;
     }
 
     /**
      * Встановлює посаду працівника
      *
-     * @throws IllegalArgumentException якщо посада порожня або задовга
+     * @throws IllegalArgumentException якщо посаду не вказано (null)
      */
-    public void setPosition(String position) {
-        this.position = checkText(position, "Посада");
+    public void setPosition(Position position) {
+        if (position == null) {
+            throw new IllegalArgumentException("Посаду не вказано");
+        }
+        this.position = position;
     }
 
     /**
@@ -230,7 +233,7 @@ public class Employee {
     @Override
     public String toString() {
         return "Employee{fullName='" + fullName
-                + "', position='" + position
+                + "', position='" + position.getTitle()
                 + "', salary=" + salary
                 + ", experience=" + experience
                 + ", age=" + age
@@ -259,7 +262,7 @@ public class Employee {
                 && experience == other.experience
                 && age == other.age
                 && Objects.equals(fullName, other.fullName)
-                && Objects.equals(position, other.position)
+                && position == other.position
                 && Objects.equals(email, other.email);
     }
 

@@ -10,7 +10,7 @@ class EmployeeTest {
      * Створює коректного працівника для тестів
      */
     private Employee createValidEmployee() {
-        return new Employee("Іван Петренко", "Інженер", 25000, 3, 30,
+        return new Employee("Іван Петренко", Position.DEVELOPER, 25000, 3, 30,
                 "ivan@gmail.com");
     }
 
@@ -22,7 +22,7 @@ class EmployeeTest {
         Employee employee = createValidEmployee();
 
         assertEquals("Іван Петренко", employee.getFullName());
-        assertEquals("Інженер", employee.getPosition());
+        assertEquals(Position.DEVELOPER, employee.getPosition());
         assertEquals(25000.0, employee.getSalary());
         assertEquals(3, employee.getExperience());
         assertEquals(30, employee.getAge());
@@ -47,7 +47,7 @@ class EmployeeTest {
     @Test
     void shouldThrowExceptionWhenInvalidConstructorData() {
         assertThrows(IllegalArgumentException.class, () -> {
-            new Employee("", "Інженер", -5, -1, 10, null);
+            new Employee("", Position.DEVELOPER, -5, -1, 10, null);
         });
     }
 
@@ -85,14 +85,14 @@ class EmployeeTest {
     }
 
     /**
-     * Порожня посада в сеттері викликає виняток
+     * Відсутня посада (null) в сеттері викликає виняток
      */
     @Test
     void shouldThrowExceptionWhenEmptyPosition() {
         Employee employee = createValidEmployee();
 
         assertThrows(IllegalArgumentException.class, () -> {
-            employee.setPosition("   ");
+            employee.setPosition(null);
         });
     }
 
