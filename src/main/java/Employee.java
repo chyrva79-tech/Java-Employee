@@ -39,6 +39,33 @@ public class Employee {
     }
 
     /**
+     * Конструктор копіювання: створює нового працівника
+     * з такими самими значеннями полів, як в іншого
+     *
+     * @param other працівник, якого копіюємо
+     * @throws IllegalArgumentException якщо other дорівнює null
+     */
+    public Employee(Employee other) {
+        this(requireNotNull(other).fullName, other.position, other.salary,
+                other.experience, other.age, other.email);
+    }
+
+    /**
+     * Перевіряє, що об'єкт для копіювання не null
+     *
+     * @param other об'єкт для перевірки
+     * @return той самий об'єкт
+     * @throws IllegalArgumentException якщо other дорівнює null
+     */
+    private static Employee requireNotNull(Employee other) {
+        if (other == null) {
+            throw new IllegalArgumentException(
+                    "Не можна скопіювати порожнього працівника");
+        }
+        return other;
+    }
+
+    /**
      * Повертає ПІБ працівника
      */
     public String getFullName() {
