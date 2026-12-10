@@ -2,13 +2,15 @@ import java.util.Objects;
 
 /**
  * Клас для опису працівника
- * Містить ПІБ, посаду, зарплату та стаж роботи
+ * Містить ПІБ, посаду, зарплату, стаж роботи, вік та електронну пошту
  */
 public class Employee {
     private String fullName;
     private String position;
     private double salary;
     private int experience;
+    private int age;
+    private String email;
 
     /**
      * Створює новий об'єкт працівника
@@ -17,13 +19,17 @@ public class Employee {
      * @param position посада
      * @param salary зарплата
      * @param experience стаж роботи (років)
+     * @param age вік працівника
+     * @param email електронна пошта
      */
-    public Employee(String fullName, String position,
-                    double salary, int experience) {
+    public Employee(String fullName, String position, double salary,
+                    int experience, int age, String email) {
         setFullName(fullName);
         setPosition(position);
         setSalary(salary);
         setExperience(experience);
+        setAge(age);
+        setEmail(email);
     }
 
     /**
@@ -103,6 +109,34 @@ public class Employee {
     }
 
     /**
+     * Повертає вік працівника
+     */
+    public int getAge() {
+        return age;
+    }
+
+    /**
+     * Встановлює вік працівника
+     */
+    public void setAge(int age) {
+        this.age = age;
+    }
+
+    /**
+     * Повертає електронну пошту працівника
+     */
+    public String getEmail() {
+        return email;
+    }
+
+    /**
+     * Встановлює електронну пошту працівника
+     */
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    /**
      * Повертає текстове представлення працівника
      *
      * @return інформація про працівника
@@ -112,7 +146,9 @@ public class Employee {
         return "Employee{fullName='" + fullName
                 + "', position='" + position
                 + "', salary=" + salary
-                + ", experience=" + experience + "}";
+                + ", experience=" + experience
+                + ", age=" + age
+                + ", email='" + email + "'}";
     }
 
     /**
@@ -135,8 +171,10 @@ public class Employee {
 
         return Double.compare(salary, other.salary) == 0
                 && experience == other.experience
+                && age == other.age
                 && Objects.equals(fullName, other.fullName)
-                && Objects.equals(position, other.position);
+                && Objects.equals(position, other.position)
+                && Objects.equals(email, other.email);
     }
 
     /**
@@ -146,6 +184,6 @@ public class Employee {
      */
     @Override
     public int hashCode() {
-        return Objects.hash(fullName, position, salary, experience);
+        return Objects.hash(fullName, position, salary, experience, age, email);
     }
 }
