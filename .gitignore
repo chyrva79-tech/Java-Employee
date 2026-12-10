@@ -1,0 +1,11 @@
+# Maven
+target/
+
+# Скомпільовані класи
+*.class
+
+# IDE
+.idea/
+.vscode/
+*.iml
+out/
