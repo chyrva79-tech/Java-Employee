@@ -129,6 +129,17 @@ public class Intern extends ContractEmployee {
     }
 
     /**
+     * Повертає рядок для запису у файл:
+     * поля ContractEmployee + університет + стипендія
+     *
+     * @return рядок для файлу
+     */
+    @Override
+    public String toFileString() {
+        return super.toFileString() + ";" + clean(university) + ";" + stipend;
+    }
+
+    /**
      * Повертає текстове представлення стажера
      *
      * @return інформація про стажера

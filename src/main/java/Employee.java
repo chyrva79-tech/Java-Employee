@@ -243,6 +243,29 @@ public class Employee {
     }
 
     /**
+     * Повертає рядок для запису об'єкта у файл
+     * Формат: Тип;ПІБ;ПОСАДА;зарплата;стаж;вік;email
+     * Похідні класи дописують у кінець свої поля
+     *
+     * @return рядок для файлу
+     */
+    public String toFileString() {
+        return getClass().getSimpleName() + ";" + clean(fullName) + ";"
+                + position.name() + ";" + salary + ";" + experience + ";"
+                + age + ";" + clean(email);
+    }
+
+    /**
+     * Замінює символ-роздільник ';' на ',', щоб не зламати формат файлу
+     *
+     * @param value текст для перевірки
+     * @return текст без символу ';'
+     */
+    protected static String clean(String value) {
+        return value.replace(';', ',');
+    }
+
+    /**
      * Повертає текстове представлення працівника
      *
      * @return інформація про працівника

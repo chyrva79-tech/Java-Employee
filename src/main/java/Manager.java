@@ -135,6 +135,17 @@ public class Manager extends FullTimeEmployee {
     }
 
     /**
+     * Повертає рядок для запису у файл:
+     * поля FullTimeEmployee + кількість підлеглих + надбавка
+     *
+     * @return рядок для файлу
+     */
+    @Override
+    public String toFileString() {
+        return super.toFileString() + ";" + teamSize + ";" + bonusPerMember;
+    }
+
+    /**
      * Повертає текстове представлення керівника
      *
      * @return інформація про керівника
