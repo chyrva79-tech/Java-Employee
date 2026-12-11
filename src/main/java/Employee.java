@@ -1,8 +1,9 @@
 import java.util.Objects;
 
 /**
- * Клас для опису працівника
+ * Базовий клас для опису працівника
  * Містить ПІБ, посаду, зарплату, стаж роботи, вік та електронну пошту
+ * Похідні класи: ContractEmployee, FullTimeEmployee
  */
 public class Employee {
     private static final int MIN_AGE = 16;
@@ -209,6 +210,36 @@ public class Employee {
                     + "\" не може бути довшим за " + MAX_TEXT_LENGTH + " символів");
         }
         return value.trim();
+    }
+
+    /**
+     * Повертає назву типу працівника для виведення
+     * Перевизначається в похідних класах
+     *
+     * @return назва типу
+     */
+    public String getTypeName() {
+        return "Працівник";
+    }
+
+    /**
+     * Обчислює річний дохід працівника: зарплата за 12 місяців
+     * Перевизначається в похідних класах
+     *
+     * @return річний дохід
+     */
+    public double calculateAnnualIncome() {
+        return salary * 12;
+    }
+
+    /**
+     * Створює копію працівника того самого класу
+     * Перевизначається в похідних класах, щоб копія мала їхній тип
+     *
+     * @return новий об'єкт з такими самими значеннями полів
+     */
+    public Employee copy() {
+        return new Employee(this);
     }
 
     /**
