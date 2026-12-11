@@ -1,17 +1,15 @@
 import java.util.Objects;
 
 /**
- * Клас для опису працівника
+ * Базовий клас для опису працівника
  * Містить ПІБ, посаду, зарплату, стаж роботи, вік та електронну пошту
+ * Похідні класи: ContractEmployee, FullTimeEmployee
  */
 public class Employee {
     private static final int MIN_AGE = 16;
     private static final int MAX_AGE = 100;
     private static final int MAX_EXPERIENCE = 70;
     private static final int MAX_TEXT_LENGTH = 100;
-
-    /** Кількість успішно створених об'єктів класу Employee */
-    private static int createdCount = 0;
 
     private String fullName;
     private Position position;
@@ -39,17 +37,6 @@ public class Employee {
         setExperience(experience);
         setAge(age);
         setEmail(email);
-        createdCount++;
-    }
-
-    /**
-     * Повертає кількість успішно створених об'єктів класу Employee
-     * (враховуються й копії, створені конструктором копіювання)
-     *
-     * @return кількість створених працівників
-     */
-    public static int getCreatedCount() {
-        return createdCount;
     }
 
     /**
@@ -223,6 +210,36 @@ public class Employee {
                     + "\" не може бути довшим за " + MAX_TEXT_LENGTH + " символів");
         }
         return value.trim();
+    }
+
+    /**
+     * Повертає назву типу працівника для виведення
+     * Перевизначається в похідних класах
+     *
+     * @return назва типу
+     */
+    public String getTypeName() {
+        return "Працівник";
+    }
+
+    /**
+     * Обчислює річний дохід працівника: зарплата за 12 місяців
+     * Перевизначається в похідних класах
+     *
+     * @return річний дохід
+     */
+    public double calculateAnnualIncome() {
+        return salary * 12;
+    }
+
+    /**
+     * Створює копію працівника того самого класу
+     * Перевизначається в похідних класах, щоб копія мала їхній тип
+     *
+     * @return новий об'єкт з такими самими значеннями полів
+     */
+    public Employee copy() {
+        return new Employee(this);
     }
 
     /**
