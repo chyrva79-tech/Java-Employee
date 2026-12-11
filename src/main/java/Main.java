@@ -2,14 +2,18 @@ import java.util.ArrayList;
 import java.util.Scanner;
 
 /**
- * Драйвер програми для роботи з працівниками
- * Реалізує консольне меню: створення, виведення, копіювання працівника
- * Усі працівники зберігаються в одному списку ArrayList
+ * Драйвер програми для роботи з ієрархією працівників
+ * Ієрархія: Employee -> ContractEmployee -> Intern,
+ *           Employee -> FullTimeEmployee -> Manager
+ * Усі об'єкти зберігаються в одній колекції ArrayList,
+ * яка на початку роботи порожня
  */
 public class Main {
     private static final int TYPE_BASE = 1;
     private static final int TYPE_CONTRACT = 2;
     private static final int TYPE_FULL_TIME = 3;
+    private static final int TYPE_INTERN = 4;
+    private static final int TYPE_MANAGER = 5;
 
     /**
      * Точка входу в програму
@@ -28,26 +32,17 @@ public class Main {
 
             switch (choice) {
                 case "1":
-                    createEmployee(scanner, employees, TYPE_BASE);
+                    createEmployee(scanner, employees);
                     break;
                 case "2":
-                    createEmployee(scanner, employees, TYPE_CONTRACT);
-                    break;
-                case "3":
-                    createEmployee(scanner, employees, TYPE_FULL_TIME);
-                    break;
-                case "4":
                     printAll(employees);
                     break;
-                case "5":
-                    copyEmployee(scanner, employees);
-                    break;
-                case "6":
+                case "3":
                     System.out.println("Роботу завершено");
                     scanner.close();
                     return;
                 default:
-                    System.out.println("Помилка! Виберіть пункт від 1 до 6");
+                    System.out.println("Помилка! Виберіть пункт від 1 до 3");
             }
         }
     }
@@ -57,8 +52,8 @@ public class Main {
      */
     private static void printHeader() {
         System.out.println("==============================================");
-        System.out.println(" Практична робота №7");
-        System.out.println(" Наслідування, поліморфізм, колекції ArrayList");
+        System.out.println(" Практична робота №8");
+        System.out.println(" Розширення ієрархії класів, поліморфізм");
         System.out.println(" Варіант 4: клас Employee");
         System.out.println(" Виконав: ПІБ, група");
         System.out.println("==============================================");
@@ -69,27 +64,55 @@ public class Main {
      */
     private static void printMenu() {
         System.out.println("\n МЕНЮ ПРОГРАМИ");
-        System.out.println("1. Створити працівника (Employee)");
-        System.out.println("2. Створити працівника за контрактом (ContractEmployee)");
-        System.out.println("3. Створити штатного працівника (FullTimeEmployee)");
-        System.out.println("4. Вивести інформацію про всіх працівників");
-        System.out.println("5. Скопіювати працівника");
-        System.out.println("6. Завершити роботу");
+        System.out.println("1. Створити новий об'єкт");
+        System.out.println("2. Вивести інформацію про всі об'єкти");
+        System.out.println("3. Завершити роботу");
         System.out.print("Виберіть дію: ");
     }
 
     /**
-     * Зчитує дані працівника обраного типу та додає його до списку
+     * Виводить список типів і зчитує вибір користувача
+     * Повторює запит, поки номер некоректний
+     *
+     * @param scanner сканер для введення
+     * @return номер типу від 1 до 5 або 0 для повернення до меню
+     */
+    private static int readType(Scanner scanner) {
+        System.out.println("\n ТИП НОВОГО ОБ'ЄКТА");
+        System.out.println("1. Працівник (Employee)");
+        System.out.println("2. Працівник за контрактом (ContractEmployee)");
+        System.out.println("3. Штатний працівник (FullTimeEmployee)");
+        System.out.println("4. Стажер (Intern)");
+        System.out.println("5. Керівник команди (Manager)");
+        System.out.println("0. Повернутися до головного меню");
+
+        while (true) {
+            int type = readInt(scanner, "Виберіть тип: ");
+
+            if (type >= 0 && type <= TYPE_MANAGER) {
+                return type;
+            }
+            System.out.println("Помилка! Виберіть номер від 0 до " + TYPE_MANAGER);
+        }
+    }
+
+    /**
+     * Створює об'єкт обраного типу та додає його до спільного списку
      * Об'єкти всіх типів зберігаються в одному ArrayList базового типу
-     * Якщо конструктор кидає виняток, працівник не додається,
+     * Якщо конструктор кидає виняток, об'єкт не додається,
      * а програма продовжує роботу
      *
      * @param scanner сканер для введення
      * @param employees список працівників
-     * @param type тип: TYPE_BASE, TYPE_CONTRACT або TYPE_FULL_TIME
      */
-    private static void createEmployee(Scanner scanner, ArrayList<Employee> employees,
-                                       int type) {
+    private static void createEmployee(Scanner scanner, ArrayList<Employee> employees) {
+        int type = readType(scanner);
+
+        if (type == 0) {
+            System.out.println("Повернення до головного меню");
+            return;
+        }
+
         String fullName = readText(scanner, "ПІБ: ");
         Position position = readPosition(scanner);
         double salary = readDouble(scanner, "Зарплата: ");
@@ -100,16 +123,34 @@ public class Main {
         try {
             Employee employee;
 
-            if (type == TYPE_CONTRACT) {
+            if (type == TYPE_CONTRACT || type == TYPE_INTERN) {
                 int contractMonths = readInt(scanner, "Строк контракту (місяців): ");
                 String company = readText(scanner, "Компанія-замовник: ");
-                employee = new ContractEmployee(fullName, position, salary,
-                        experience, age, email, contractMonths, company);
-            } else if (type == TYPE_FULL_TIME) {
+
+                if (type == TYPE_INTERN) {
+                    String university = readText(scanner, "Університет: ");
+                    double stipend = readDouble(scanner, "Стипендія на місяць: ");
+                    employee = new Intern(fullName, position, salary, experience,
+                            age, email, contractMonths, company, university, stipend);
+                } else {
+                    employee = new ContractEmployee(fullName, position, salary,
+                            experience, age, email, contractMonths, company);
+                }
+            } else if (type == TYPE_FULL_TIME || type == TYPE_MANAGER) {
                 int vacationDays = readInt(scanner, "Днів відпустки на рік: ");
                 double annualBonus = readDouble(scanner, "Річна премія: ");
-                employee = new FullTimeEmployee(fullName, position, salary,
-                        experience, age, email, vacationDays, annualBonus);
+
+                if (type == TYPE_MANAGER) {
+                    int teamSize = readInt(scanner, "Кількість підлеглих: ");
+                    double bonusPerMember = readDouble(scanner,
+                            "Надбавка за підлеглого на місяць: ");
+                    employee = new Manager(fullName, position, salary, experience,
+                            age, email, vacationDays, annualBonus,
+                            teamSize, bonusPerMember);
+                } else {
+                    employee = new FullTimeEmployee(fullName, position, salary,
+                            experience, age, email, vacationDays, annualBonus);
+                }
             } else {
                 employee = new Employee(fullName, position, salary,
                         experience, age, email);
@@ -120,44 +161,7 @@ public class Main {
             System.out.println(employee);
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка! " + e.getMessage());
-            System.out.println("Працівника не створено");
-        }
-    }
-
-    /**
-     * Створює копію обраного працівника та додає її до списку
-     * Метод copy() перевизначений у похідних класах,
-     * тому копія має той самий тип, що й оригінал
-     *
-     * @param scanner сканер для введення
-     * @param employees список працівників
-     */
-    private static void copyEmployee(Scanner scanner, ArrayList<Employee> employees) {
-        if (employees.isEmpty()) {
-            System.out.println("Список працівників порожній, копіювати нікого");
-            return;
-        }
-
-        printAll(employees);
-        int number = readInt(scanner, "Номер працівника для копіювання: ");
-
-        if (number < 1 || number > employees.size()) {
-            System.out.println("Помилка! Немає працівника з номером " + number);
-            return;
-        }
-
-        try {
-            Employee original = employees.get(number - 1);
-            Employee copy = original.copy();
-            employees.add(copy);
-
-            System.out.println("Створено копію: " + copy.getTypeName());
-            System.out.println(copy);
-            System.out.println("Копія дорівнює оригіналу (equals): "
-                    + copy.equals(original));
-            System.out.println("Це той самий об'єкт (==): " + (copy == original));
-        } catch (IllegalArgumentException e) {
-            System.out.println("Помилка! " + e.getMessage());
+            System.out.println("Об'єкт не створено");
         }
     }
 
