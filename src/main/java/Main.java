@@ -116,7 +116,7 @@ public class Main {
             }
 
             employees.add(employee);
-            System.out.println("Працівника успішно створено:");
+            System.out.println("Створено: " + employee.getTypeName());
             System.out.println(employee);
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка! " + e.getMessage());
@@ -151,7 +151,7 @@ public class Main {
             Employee copy = original.copy();
             employees.add(copy);
 
-            System.out.println("Копію створено:");
+            System.out.println("Створено копію: " + copy.getTypeName());
             System.out.println(copy);
             System.out.println("Копія дорівнює оригіналу (equals): "
                     + copy.equals(original));
@@ -163,6 +163,9 @@ public class Main {
 
     /**
      * Виводить інформацію про всіх працівників зі списку
+     * Поліморфізм: кожен об'єкт обробляється через посилання Employee,
+     * але викликаються перевизначені методи його власного класу
+     * (getTypeName, toString, calculateAnnualIncome)
      *
      * @param employees список працівників
      */
@@ -174,9 +177,17 @@ public class Main {
 
         System.out.println("\nПрацівників у списку: " + employees.size());
         int index = 1;
+        double totalIncome = 0;
+
         for (Employee employee : employees) {
-            System.out.println(index++ + ". " + employee);
+            double income = employee.calculateAnnualIncome();
+            totalIncome += income;
+
+            System.out.println(index++ + ". " + employee.getTypeName());
+            System.out.println("   " + employee);
+            System.out.println("   Річний дохід: " + income);
         }
+        System.out.println("Сумарний річний дохід усіх працівників: " + totalIncome);
     }
 
     /**
