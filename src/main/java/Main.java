@@ -89,7 +89,6 @@ public class Main {
             department.addEmployee(employee);
             System.out.println("Працівника успішно створено:");
             System.out.println(employee);
-            printCreatedCount();
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка! " + e.getMessage());
             System.out.println("Працівника не створено");
@@ -122,7 +121,6 @@ public class Main {
             System.out.println("Копія дорівнює оригіналу (equals): "
                     + copy.equals(original));
             System.out.println("Це той самий об'єкт (==): " + (copy == original));
-            printCreatedCount();
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка! " + e.getMessage());
         }
@@ -146,15 +144,6 @@ public class Main {
         for (Employee employee : employees) {
             System.out.println(index++ + ". " + employee);
         }
-        printCreatedCount();
-    }
-
-    /**
-     * Виводить значення статичного лічильника створених об'єктів
-     */
-    private static void printCreatedCount() {
-        System.out.println("Усього створено об'єктів Employee: "
-                + Employee.getCreatedCount());
     }
 
     /**

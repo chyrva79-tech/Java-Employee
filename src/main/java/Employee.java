@@ -10,9 +10,6 @@ public class Employee {
     private static final int MAX_EXPERIENCE = 70;
     private static final int MAX_TEXT_LENGTH = 100;
 
-    /** Кількість успішно створених об'єктів класу Employee */
-    private static int createdCount = 0;
-
     private String fullName;
     private Position position;
     private double salary;
@@ -39,17 +36,6 @@ public class Employee {
         setExperience(experience);
         setAge(age);
         setEmail(email);
-        createdCount++;
-    }
-
-    /**
-     * Повертає кількість успішно створених об'єктів класу Employee
-     * (враховуються й копії, створені конструктором копіювання)
-     *
-     * @return кількість створених працівників
-     */
-    public static int getCreatedCount() {
-        return createdCount;
     }
 
     /**
