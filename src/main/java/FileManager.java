@@ -18,6 +18,10 @@ public class FileManager {
     private static final int BASE_FIELDS = 7;
     private static final int CHILD_FIELDS = 9;
     private static final int GRANDCHILD_FIELDS = 11;
+    private static final String COMPANY_TYPE = "Company";
+    private static final int COMPANY_FIELDS = 3;
+    private static final String DEFAULT_COMPANY_NAME = "Компанія";
+    private static final String DEFAULT_COMPANY_ADDRESS = "Адресу не вказано";
 
     /**
      * Зчитує працівників з файлу
@@ -83,6 +87,137 @@ public class FileManager {
             System.out.println("Помилка запису файлу: " + e.getMessage());
             return false;
         }
+    }
+
+    /**
+     * Зчитує компанію з файлу
+     * Перший непорожній рядок - дані компанії: Company;назва;адреса
+     * Наступні рядки - працівники: поля працівника;кількість ставок
+     * Працівники додаються через метод addNewEmployee, тому однакові
+     * записи об'єднуються, а їхня кількість додається
+     * Некоректні рядки пропускаються з повідомленням
+     *
+     * @param fileName ім'я файлу
+     * @return зчитана компанія (з назвою за замовчуванням, якщо даних компанії немає)
+     */
+    public static Company loadCompany(String fileName) {
+        File file = new File(fileName);
+
+        if (!file.exists()) {
+            System.out.println("Файл " + fileName + " не знайдено. "
+                    + "Створено компанію за замовчуванням без працівників");
+            return new Company(DEFAULT_COMPANY_NAME, DEFAULT_COMPANY_ADDRESS);
+        }
+
+        Company company = null;
+
+        try (BufferedReader reader = new BufferedReader(
+                new FileReader(file, StandardCharsets.UTF_8))) {
+            String line;
+            int lineNumber = 0;
+
+            while ((line = reader.readLine()) != null) {
+                lineNumber++;
+
+                if (line.trim().isEmpty()) {
+                    continue;
+                }
+
+                if (company == null) {
+                    company = readCompanyHeader(line, lineNumber);
+                    if (line.trim().startsWith(COMPANY_TYPE + SEPARATOR)) {
+                        continue;
+                    }
+                }
+
+                try {
+                    addEmployeeLine(company, line);
+                } catch (IllegalArgumentException e) {
+                    System.out.println("Рядок " + lineNumber
+                            + " пропущено: " + e.getMessage());
+                }
+            }
+        } catch (IOException e) {
+            System.out.println("Помилка читання файлу: " + e.getMessage());
+        }
+
+        if (company == null) {
+            System.out.println("У файлі немає даних компанії. "
+                    + "Створено компанію за замовчуванням");
+            company = new Company(DEFAULT_COMPANY_NAME, DEFAULT_COMPANY_ADDRESS);
+        }
+        return company;
+    }
+
+    /**
+     * Записує компанію та всіх її працівників у файл (старий вміст замінюється)
+     *
+     * @param company компанія
+     * @param fileName ім'я файлу
+     * @return true, якщо запис пройшов успішно
+     */
+    public static boolean saveCompany(Company company, String fileName) {
+        try (BufferedWriter writer = new BufferedWriter(
+                new FileWriter(fileName, StandardCharsets.UTF_8))) {
+            writer.write(company.toFileString());
+            writer.newLine();
+
+            for (Employee employee : company.getEmployees()) {
+                writer.write(employee.toFileString() + SEPARATOR
+                        + company.getQuantity(employee));
+                writer.newLine();
+            }
+            return true;
+        } catch (IOException e) {
+            System.out.println("Помилка запису файлу: " + e.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Створює компанію з першого рядка файлу
+     * Якщо рядок не є коректними даними компанії, створюється
+     * компанія за замовчуванням
+     *
+     * @param line перший непорожній рядок файлу
+     * @param lineNumber номер рядка
+     * @return компанія
+     */
+    private static Company readCompanyHeader(String line, int lineNumber) {
+        String[] parts = line.split(SEPARATOR, -1);
+
+        if (parts.length == COMPANY_FIELDS && parts[0].trim().equals(COMPANY_TYPE)) {
+            try {
+                return new Company(parts[1], parts[2]);
+            } catch (IllegalArgumentException e) {
+                System.out.println("Рядок " + lineNumber + ": " + e.getMessage());
+            }
+        } else {
+            System.out.println("Рядок " + lineNumber + ": очікуються дані компанії "
+                    + "у форматі Company;назва;адреса");
+        }
+        System.out.println("Створено компанію за замовчуванням");
+        return new Company(DEFAULT_COMPANY_NAME, DEFAULT_COMPANY_ADDRESS);
+    }
+
+    /**
+     * Розбирає рядок працівника з кількістю (останнє поле)
+     * та додає працівника до компанії
+     *
+     * @param company компанія
+     * @param line рядок файлу
+     * @throws IllegalArgumentException якщо рядок некоректний
+     */
+    private static void addEmployeeLine(Company company, String line) {
+        int separatorIndex = line.lastIndexOf(SEPARATOR);
+
+        if (separatorIndex < 0) {
+            throw new IllegalArgumentException("немає поля кількості");
+        }
+
+        int quantity = parseInt(line.substring(separatorIndex + 1).trim(), "кількість");
+        Employee employee = parseLine(line.substring(0, separatorIndex));
+        company.addNewEmployee(employee, quantity);
     }
 
     /**

@@ -217,6 +217,16 @@ public class Company {
     }
 
     /**
+     * Повертає рядок з даними компанії для запису у файл
+     * Формат: Company;назва;адреса
+     *
+     * @return рядок для файлу
+     */
+    public String toFileString() {
+        return "Company;" + name.replace(';', ',') + ";" + address.replace(';', ',');
+    }
+
+    /**
      * Перевіряє текстове поле: не порожнє і не довше 100 символів
      *
      * @param value значення для перевірки
