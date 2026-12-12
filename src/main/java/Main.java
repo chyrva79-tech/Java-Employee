@@ -240,6 +240,45 @@ public class Main {
     }
 
     /**
+     * Шукає працівників із заданою посадою
+     *
+     * @param employees список працівників
+     * @param position посада
+     * @return новий список знайдених працівників
+     */
+    static ArrayList<Employee> searchByPosition(ArrayList<Employee> employees,
+                                                Position position) {
+        ArrayList<Employee> result = new ArrayList<>();
+
+        for (Employee employee : employees) {
+            if (employee.getPosition() == position) {
+                result.add(employee);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Шукає працівників із зарплатою в межах [min; max] включно
+     *
+     * @param employees список працівників
+     * @param min мінімальна зарплата
+     * @param max максимальна зарплата
+     * @return новий список знайдених працівників
+     */
+    static ArrayList<Employee> searchBySalaryRange(ArrayList<Employee> employees,
+                                                   double min, double max) {
+        ArrayList<Employee> result = new ArrayList<>();
+
+        for (Employee employee : employees) {
+            if (employee.getSalary() >= min && employee.getSalary() <= max) {
+                result.add(employee);
+            }
+        }
+        return result;
+    }
+
+    /**
      * Записує всіх працівників зі списку у файл
      *
      * @param employees список працівників
