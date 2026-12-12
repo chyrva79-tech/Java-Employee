@@ -5,17 +5,18 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.ArrayList;
 
 /**
- * Автотести методів пошуку в драйвері Main
+ * Автотести методів пошуку класу Company
  */
 class SearchTest {
-    private ArrayList<Employee> employees;
+    private Company company;
 
     /**
-     * Створює список з працівниками всіх п'яти класів перед кожним тестом
+     * Створює компанію з працівниками всіх п'яти класів перед кожним тестом
      */
     @BeforeEach
     void setUp() {
-        employees = new ArrayList<>();
+        company = new Company("ТОВ Софт Груп", "м. Суми");
+        ArrayList<Employee> employees = new ArrayList<>();
         employees.add(new Employee("Іван Петренко", Position.DEVELOPER, 25000, 3, 30,
                 "ivan@gmail.com"));
         employees.add(new ContractEmployee("Оля Коваль", Position.TESTER, 20000, 1, 22,
@@ -26,6 +27,10 @@ class SearchTest {
                 "anya@gmail.com", 6, "SoftServe", "СумДУ", 3000));
         employees.add(new Manager("Олег Бойко", Position.MANAGER, 50000, 10, 40,
                 "oleg@gmail.com", 24, 20000, 5, 1000));
+
+        for (Employee employee : employees) {
+            company.addNewEmployee(employee, 1);
+        }
     }
 
     /**
@@ -33,7 +38,7 @@ class SearchTest {
      */
     @Test
     void shouldSearchByName() {
-        ArrayList<Employee> result = Main.searchByName(employees, "пет");
+        ArrayList<Employee> result = company.searchByName("пет");
 
         assertEquals(2, result.size());
         assertEquals("Іван Петренко", result.get(0).getFullName());
@@ -45,9 +50,9 @@ class SearchTest {
      */
     @Test
     void shouldSearchByType() {
-        assertEquals(1, Main.searchByType(employees, "ContractEmployee").size());
-        assertEquals(1, Main.searchByType(employees, "Intern").size());
-        assertTrue(Main.searchByType(employees, "Manager").get(0) instanceof Manager);
+        assertEquals(1, company.searchByType("ContractEmployee").size());
+        assertEquals(1, company.searchByType("Intern").size());
+        assertTrue(company.searchByType("Manager").get(0) instanceof Manager);
     }
 
     /**
@@ -55,9 +60,9 @@ class SearchTest {
      */
     @Test
     void shouldSearchByPosition() {
-        assertEquals(2, Main.searchByPosition(employees, Position.TESTER).size());
-        assertEquals(2, Main.searchByPosition(employees, Position.MANAGER).size());
-        assertEquals(1, Main.searchByPosition(employees, Position.DEVELOPER).size());
+        assertEquals(2, company.searchByPosition(Position.TESTER).size());
+        assertEquals(2, company.searchByPosition(Position.MANAGER).size());
+        assertEquals(1, company.searchByPosition(Position.DEVELOPER).size());
     }
 
     /**
@@ -65,10 +70,10 @@ class SearchTest {
      */
     @Test
     void shouldSearchBySalaryRangeInclusive() {
-        ArrayList<Employee> result = Main.searchBySalaryRange(employees, 20000, 30000);
+        ArrayList<Employee> result = company.searchBySalaryRange(20000, 30000);
 
         assertEquals(3, result.size());
-        assertEquals(5, Main.searchBySalaryRange(employees, 0, 50000).size());
+        assertEquals(5, company.searchBySalaryRange(0, 50000).size());
     }
 
     /**
@@ -76,10 +81,10 @@ class SearchTest {
      */
     @Test
     void shouldReturnEmptyWhenNothingFound() {
-        assertTrue(Main.searchByName(employees, "Шевченко").isEmpty());
-        assertTrue(Main.searchByPosition(employees, Position.DIRECTOR).isEmpty());
-        assertTrue(Main.searchBySalaryRange(employees, 60000, 90000).isEmpty());
-        assertTrue(Main.searchByName(new ArrayList<Employee>(), "Іван").isEmpty());
+        assertTrue(company.searchByName("Шевченко").isEmpty());
+        assertTrue(company.searchByPosition(Position.DIRECTOR).isEmpty());
+        assertTrue(company.searchBySalaryRange(60000, 90000).isEmpty());
+        assertTrue(new Company("Порожня", "м. Київ").searchByName("Іван").isEmpty());
     }
 
     /**
@@ -87,16 +92,18 @@ class SearchTest {
      */
     @Test
     void shouldNotChangeCollection() {
-        ArrayList<Employee> before = new ArrayList<>(employees);
+        ArrayList<Employee> before = company.getEmployees();
 
-        Main.searchByName(employees, "о");
-        Main.searchByType(employees, "Employee");
-        Main.searchByPosition(employees, Position.TESTER);
-        Main.searchBySalaryRange(employees, 0, 100000);
+        company.searchByName("о");
+        company.searchByType("Employee");
+        company.searchByPosition(Position.TESTER);
+        company.searchBySalaryRange(0, 100000);
 
-        assertEquals(before.size(), employees.size());
+        ArrayList<Employee> after = company.getEmployees();
+        assertEquals(before.size(), after.size());
         for (int i = 0; i < before.size(); i++) {
-            assertSame(before.get(i), employees.get(i));
+            assertSame(before.get(i), after.get(i));
+            assertEquals(1, company.getQuantity(after.get(i)));
         }
     }
 
@@ -105,10 +112,10 @@ class SearchTest {
      */
     @Test
     void shouldReturnNewList() {
-        ArrayList<Employee> result = Main.searchByPosition(employees, Position.TESTER);
+        ArrayList<Employee> result = company.searchByPosition(Position.TESTER);
         result.clear();
 
-        assertEquals(5, employees.size());
-        assertNotSame(employees, Main.searchBySalaryRange(employees, 0, 100000));
+        assertEquals(5, company.getEmployeeCount());
+        assertEquals(2, company.searchByPosition(Position.TESTER).size());
     }
 }

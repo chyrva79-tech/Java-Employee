@@ -5,12 +5,12 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 
 /**
- * Клас для читання та запису працівників у текстовий файл
- * Кожен об'єкт зберігається в окремому рядку, поля розділені ';'
- * Перше поле визначає клас об'єкта:
+ * Клас для читання та запису компанії з працівниками у текстовий файл
+ * Перший рядок - дані компанії, далі по одному працівнику в рядку,
+ * поля розділені ';', останнє поле - кількість ставок
+ * Перше поле рядка працівника визначає його клас:
  * Employee, ContractEmployee, FullTimeEmployee, Intern, Manager
  */
 public class FileManager {
@@ -22,72 +22,6 @@ public class FileManager {
     private static final int COMPANY_FIELDS = 3;
     private static final String DEFAULT_COMPANY_NAME = "Компанія";
     private static final String DEFAULT_COMPANY_ADDRESS = "Адресу не вказано";
-
-    /**
-     * Зчитує працівників з файлу
-     * Некоректні рядки пропускаються з повідомленням,
-     * порожні рядки ігноруються
-     *
-     * @param fileName ім'я файлу
-     * @return список зчитаних працівників (порожній, якщо файлу немає)
-     */
-    public static ArrayList<Employee> load(String fileName) {
-        ArrayList<Employee> employees = new ArrayList<>();
-        File file = new File(fileName);
-
-        if (!file.exists()) {
-            System.out.println("Файл " + fileName
-                    + " не знайдено. Починаємо з порожнього списку");
-            return employees;
-        }
-
-        try (BufferedReader reader = new BufferedReader(
-                new FileReader(file, StandardCharsets.UTF_8))) {
-            String line;
-            int lineNumber = 0;
-
-            while ((line = reader.readLine()) != null) {
-                lineNumber++;
-
-                if (line.trim().isEmpty()) {
-                    continue;
-                }
-
-                try {
-                    employees.add(parseLine(line));
-                } catch (IllegalArgumentException e) {
-                    System.out.println("Рядок " + lineNumber
-                            + " пропущено: " + e.getMessage());
-                }
-            }
-        } catch (IOException e) {
-            System.out.println("Помилка читання файлу: " + e.getMessage());
-        }
-
-        return employees;
-    }
-
-    /**
-     * Записує всіх працівників у файл (старий вміст замінюється)
-     *
-     * @param employees список працівників
-     * @param fileName ім'я файлу
-     * @return true, якщо запис пройшов успішно
-     */
-    public static boolean save(ArrayList<Employee> employees, String fileName) {
-        try (BufferedWriter writer = new BufferedWriter(
-                new FileWriter(fileName, StandardCharsets.UTF_8))) {
-            for (Employee employee : employees) {
-                // поліморфізм: кожен клас формує свій рядок
-                writer.write(employee.toFileString());
-                writer.newLine();
-            }
-            return true;
-        } catch (IOException e) {
-            System.out.println("Помилка запису файлу: " + e.getMessage());
-            return false;
-        }
-    }
 
     /**
      * Зчитує компанію з файлу
