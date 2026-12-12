@@ -16,6 +16,8 @@ public class Main {
     private static final int TYPE_FULL_TIME = 3;
     private static final int TYPE_INTERN = 4;
     private static final int TYPE_MANAGER = 5;
+    private static final String[] CLASS_NAMES = {"Employee", "ContractEmployee",
+            "FullTimeEmployee", "Intern", "Manager"};
 
     /**
      * Точка входу в програму
@@ -36,18 +38,21 @@ public class Main {
 
             switch (choice) {
                 case "1":
-                    createEmployee(scanner, employees);
+                    searchMenu(scanner, employees);
                     break;
                 case "2":
-                    printAll(employees);
+                    createEmployee(scanner, employees);
                     break;
                 case "3":
+                    printAll(employees);
+                    break;
+                case "4":
                     saveData(employees);
                     System.out.println("Роботу завершено");
                     scanner.close();
                     return;
                 default:
-                    System.out.println("Помилка! Виберіть пункт від 1 до 3");
+                    System.out.println("Помилка! Виберіть пункт від 1 до 4");
             }
         }
     }
@@ -57,8 +62,8 @@ public class Main {
      */
     private static void printHeader() {
         System.out.println("==============================================");
-        System.out.println(" Практична робота №9");
-        System.out.println(" Ієрархія успадкування, робота з файлами");
+        System.out.println(" Практична робота №10");
+        System.out.println(" Пошук у колекціях");
         System.out.println(" Варіант 4: клас Employee");
         System.out.println(" Виконав: ПІБ, група");
         System.out.println("==============================================");
@@ -69,9 +74,10 @@ public class Main {
      */
     private static void printMenu() {
         System.out.println("\n МЕНЮ ПРОГРАМИ");
-        System.out.println("1. Створити новий об'єкт");
-        System.out.println("2. Вивести інформацію про всі об'єкти");
-        System.out.println("3. Завершити роботу");
+        System.out.println("1. Пошук об'єкта");
+        System.out.println("2. Створити новий об'єкт");
+        System.out.println("3. Вивести інформацію про всі об'єкти");
+        System.out.println("4. Завершити роботу");
         System.out.print("Виберіть дію: ");
     }
 
@@ -185,18 +191,229 @@ public class Main {
         }
 
         System.out.println("\nПрацівників у списку: " + employees.size());
-        int index = 1;
+        printList(employees);
+
         double totalIncome = 0;
-
         for (Employee employee : employees) {
-            double income = employee.calculateAnnualIncome();
-            totalIncome += income;
-
-            System.out.println(index++ + ". " + employee.getTypeName());
-            System.out.println("   " + employee);
-            System.out.println("   Річний дохід: " + income);
+            totalIncome += employee.calculateAnnualIncome();
         }
         System.out.println("Сумарний річний дохід усіх працівників: " + totalIncome);
+    }
+
+    /**
+     * Виводить список працівників з нумерацією, типом і річним доходом
+     *
+     * @param list список для виведення
+     */
+    private static void printList(ArrayList<Employee> list) {
+        int index = 1;
+        for (Employee employee : list) {
+            System.out.println(index++ + ". " + employee.getTypeName());
+            System.out.println("   " + employee);
+            System.out.println("   Річний дохід: " + employee.calculateAnnualIncome());
+        }
+    }
+
+    /**
+     * Підменю пошуку: вибір критерію або повернення до головного меню
+     * Колекція під час пошуку не змінюється
+     *
+     * @param scanner сканер для введення
+     * @param employees список працівників
+     */
+    private static void searchMenu(Scanner scanner, ArrayList<Employee> employees) {
+        while (true) {
+            System.out.println("\n ПОШУК ОБ'ЄКТА");
+            System.out.println("1. За ПІБ (частина ПІБ)");
+            System.out.println("2. За типом працівника");
+            System.out.println("3. За посадою");
+            System.out.println("4. За діапазоном зарплати");
+            System.out.println("0. Повернутися до головного меню");
+            System.out.print("Виберіть критерій: ");
+
+            String choice = scanner.nextLine().trim();
+
+            switch (choice) {
+                case "1":
+                    runSearchByName(scanner, employees);
+                    break;
+                case "2":
+                    runSearchByType(scanner, employees);
+                    break;
+                case "3":
+                    runSearchByPosition(scanner, employees);
+                    break;
+                case "4":
+                    runSearchBySalary(scanner, employees);
+                    break;
+                case "0":
+                    System.out.println("Повернення до головного меню");
+                    return;
+                default:
+                    System.out.println("Помилка! Виберіть пункт від 0 до 4");
+            }
+        }
+    }
+
+    /**
+     * Зчитує частину ПІБ та виконує пошук за ПІБ
+     *
+     * @param scanner сканер для введення
+     * @param employees список працівників
+     */
+    private static void runSearchByName(Scanner scanner, ArrayList<Employee> employees) {
+        String text = readText(scanner, "Введіть ПІБ або його частину: ");
+        printSearchResults(searchByName(employees, text));
+    }
+
+    /**
+     * Зчитує тип працівника та виконує пошук за типом
+     *
+     * @param scanner сканер для введення
+     * @param employees список працівників
+     */
+    private static void runSearchByType(Scanner scanner, ArrayList<Employee> employees) {
+        System.out.println("Типи працівників:");
+        for (int i = 0; i < CLASS_NAMES.length; i++) {
+            System.out.println((i + 1) + ". " + CLASS_NAMES[i]);
+        }
+
+        while (true) {
+            int number = readInt(scanner, "Виберіть тип: ");
+
+            if (number >= 1 && number <= CLASS_NAMES.length) {
+                printSearchResults(searchByType(employees, CLASS_NAMES[number - 1]));
+                return;
+            }
+            System.out.println("Помилка! Виберіть номер від 1 до " + CLASS_NAMES.length);
+        }
+    }
+
+    /**
+     * Зчитує посаду та виконує пошук за посадою
+     *
+     * @param scanner сканер для введення
+     * @param employees список працівників
+     */
+    private static void runSearchByPosition(Scanner scanner, ArrayList<Employee> employees) {
+        Position position = readPosition(scanner);
+        printSearchResults(searchByPosition(employees, position));
+    }
+
+    /**
+     * Зчитує межі зарплати та виконує пошук за діапазоном
+     * Межі повинні бути невід'ємними, мінімум не більший за максимум
+     *
+     * @param scanner сканер для введення
+     * @param employees список працівників
+     */
+    private static void runSearchBySalary(Scanner scanner, ArrayList<Employee> employees) {
+        double min = readDouble(scanner, "Мінімальна зарплата: ");
+        double max = readDouble(scanner, "Максимальна зарплата: ");
+
+        if (min < 0 || max < 0) {
+            System.out.println("Помилка! Зарплата не може бути від'ємною");
+            return;
+        }
+        if (min > max) {
+            System.out.println("Помилка! Мінімальна зарплата більша за максимальну");
+            return;
+        }
+        printSearchResults(searchBySalaryRange(employees, min, max));
+    }
+
+    /**
+     * Виводить результати пошуку або повідомлення, що нічого не знайдено
+     *
+     * @param results знайдені працівники
+     */
+    private static void printSearchResults(ArrayList<Employee> results) {
+        if (results.isEmpty()) {
+            System.out.println("Жоден об'єкт не відповідає умовам пошуку");
+            return;
+        }
+
+        System.out.println("Знайдено об'єктів: " + results.size());
+        printList(results);
+    }
+
+    /**
+     * Шукає працівників, ПІБ яких містить заданий текст (без урахування регістру)
+     * Колекція не змінюється, результат - новий список
+     *
+     * @param employees список працівників
+     * @param text частина ПІБ
+     * @return новий список знайдених працівників
+     */
+    static ArrayList<Employee> searchByName(ArrayList<Employee> employees, String text) {
+        ArrayList<Employee> result = new ArrayList<>();
+        String lowerText = text.trim().toLowerCase();
+
+        for (Employee employee : employees) {
+            if (employee.getFullName().toLowerCase().contains(lowerText)) {
+                result.add(employee);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Шукає працівників заданого класу (Employee, ContractEmployee,
+     * FullTimeEmployee, Intern, Manager)
+     * Порівнюється точний клас об'єкта, тому нащадки окремого класу не потрапляють
+     *
+     * @param employees список працівників
+     * @param className назва класу
+     * @return новий список знайдених працівників
+     */
+    static ArrayList<Employee> searchByType(ArrayList<Employee> employees, String className) {
+        ArrayList<Employee> result = new ArrayList<>();
+
+        for (Employee employee : employees) {
+            if (employee.getClass().getSimpleName().equals(className)) {
+                result.add(employee);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Шукає працівників із заданою посадою
+     *
+     * @param employees список працівників
+     * @param position посада
+     * @return новий список знайдених працівників
+     */
+    static ArrayList<Employee> searchByPosition(ArrayList<Employee> employees,
+                                                Position position) {
+        ArrayList<Employee> result = new ArrayList<>();
+
+        for (Employee employee : employees) {
+            if (employee.getPosition() == position) {
+                result.add(employee);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Шукає працівників із зарплатою в межах [min; max] включно
+     *
+     * @param employees список працівників
+     * @param min мінімальна зарплата
+     * @param max максимальна зарплата
+     * @return новий список знайдених працівників
+     */
+    static ArrayList<Employee> searchBySalaryRange(ArrayList<Employee> employees,
+                                                   double min, double max) {
+        ArrayList<Employee> result = new ArrayList<>();
+
+        for (Employee employee : employees) {
+            if (employee.getSalary() >= min && employee.getSalary() <= max) {
+                result.add(employee);
+            }
+        }
+        return result;
     }
 
     /**
