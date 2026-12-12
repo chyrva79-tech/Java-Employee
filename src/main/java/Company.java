@@ -144,6 +144,79 @@ public class Company {
     }
 
     /**
+     * Шукає працівників, ПІБ яких містить заданий текст (без урахування регістру)
+     * Колекція не змінюється, результат - новий список
+     *
+     * @param text частина ПІБ
+     * @return новий список знайдених працівників
+     */
+    public ArrayList<Employee> searchByName(String text) {
+        ArrayList<Employee> result = new ArrayList<>();
+        String lowerText = text.trim().toLowerCase();
+
+        for (Employee employee : employees) {
+            if (employee.getFullName().toLowerCase().contains(lowerText)) {
+                result.add(employee);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Шукає працівників заданого класу (Employee, ContractEmployee,
+     * FullTimeEmployee, Intern, Manager)
+     * Порівнюється точний клас об'єкта, тому нащадки окремого класу не потрапляють
+     *
+     * @param className назва класу
+     * @return новий список знайдених працівників
+     */
+    public ArrayList<Employee> searchByType(String className) {
+        ArrayList<Employee> result = new ArrayList<>();
+
+        for (Employee employee : employees) {
+            if (employee.getClass().getSimpleName().equals(className)) {
+                result.add(employee);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Шукає працівників із заданою посадою
+     *
+     * @param position посада
+     * @return новий список знайдених працівників
+     */
+    public ArrayList<Employee> searchByPosition(Position position) {
+        ArrayList<Employee> result = new ArrayList<>();
+
+        for (Employee employee : employees) {
+            if (employee.getPosition() == position) {
+                result.add(employee);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Шукає працівників із зарплатою в межах [min; max] включно
+     *
+     * @param min мінімальна зарплата
+     * @param max максимальна зарплата
+     * @return новий список знайдених працівників
+     */
+    public ArrayList<Employee> searchBySalaryRange(double min, double max) {
+        ArrayList<Employee> result = new ArrayList<>();
+
+        for (Employee employee : employees) {
+            if (employee.getSalary() >= min && employee.getSalary() <= max) {
+                result.add(employee);
+            }
+        }
+        return result;
+    }
+
+    /**
      * Перевіряє текстове поле: не порожнє і не довше 100 символів
      *
      * @param value значення для перевірки
