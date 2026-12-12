@@ -119,6 +119,17 @@ public class FullTimeEmployee extends Employee {
     }
 
     /**
+     * Повертає рядок для запису у файл:
+     * поля Employee + днів відпустки + річна премія
+     *
+     * @return рядок для файлу
+     */
+    @Override
+    public String toFileString() {
+        return super.toFileString() + ";" + vacationDays + ";" + annualBonus;
+    }
+
+    /**
      * Повертає текстове представлення штатного працівника
      *
      * @return інформація про працівника
