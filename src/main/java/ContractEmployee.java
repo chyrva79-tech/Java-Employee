@@ -125,6 +125,17 @@ public class ContractEmployee extends Employee {
     }
 
     /**
+     * Повертає рядок для запису у файл:
+     * поля Employee + строк контракту + компанія
+     *
+     * @return рядок для файлу
+     */
+    @Override
+    public String toFileString() {
+        return super.toFileString() + ";" + contractMonths + ";" + clean(company);
+    }
+
+    /**
      * Повертає текстове представлення працівника за контрактом
      *
      * @return інформація про працівника
