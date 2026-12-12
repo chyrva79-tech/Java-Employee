@@ -5,10 +5,12 @@ import java.util.Scanner;
  * Драйвер програми для роботи з ієрархією працівників
  * Ієрархія: Employee -> ContractEmployee -> Intern,
  *           Employee -> FullTimeEmployee -> Manager
- * Усі об'єкти зберігаються в одній колекції ArrayList,
- * яка на початку роботи порожня
+ * Усі об'єкти зберігаються в одній колекції ArrayList
+ * Під час запуску дані зчитуються з файлу input.txt,
+ * під час завершення роботи - записуються назад у файл
  */
 public class Main {
+    private static final String FILE_NAME = "input.txt";
     private static final int TYPE_BASE = 1;
     private static final int TYPE_CONTRACT = 2;
     private static final int TYPE_FULL_TIME = 3;
@@ -22,9 +24,11 @@ public class Main {
      */
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
-        ArrayList<Employee> employees = new ArrayList<>();
-
         printHeader();
+
+        ArrayList<Employee> employees = FileManager.load(FILE_NAME);
+        System.out.println("Зчитано з файлу " + FILE_NAME + ": "
+                + employees.size() + " об'єктів");
 
         while (true) {
             printMenu();
@@ -38,6 +42,7 @@ public class Main {
                     printAll(employees);
                     break;
                 case "3":
+                    saveData(employees);
                     System.out.println("Роботу завершено");
                     scanner.close();
                     return;
@@ -52,8 +57,8 @@ public class Main {
      */
     private static void printHeader() {
         System.out.println("==============================================");
-        System.out.println(" Практична робота №8");
-        System.out.println(" Розширення ієрархії класів, поліморфізм");
+        System.out.println(" Практична робота №9");
+        System.out.println(" Ієрархія успадкування, робота з файлами");
         System.out.println(" Варіант 4: клас Employee");
         System.out.println(" Виконав: ПІБ, група");
         System.out.println("==============================================");
@@ -75,7 +80,7 @@ public class Main {
      * Повторює запит, поки номер некоректний
      *
      * @param scanner сканер для введення
-     * @return номер типу від 1 до 5 або 0 для повернення до меню
+     * @return номер типу від TYPE_BASE до TYPE_MANAGER або 0 для повернення до меню
      */
     private static int readType(Scanner scanner) {
         System.out.println("\n ТИП НОВОГО ОБ'ЄКТА");
@@ -89,7 +94,7 @@ public class Main {
         while (true) {
             int type = readInt(scanner, "Виберіть тип: ");
 
-            if (type >= 0 && type <= TYPE_MANAGER) {
+            if (type == 0 || (type >= TYPE_BASE && type <= TYPE_MANAGER)) {
                 return type;
             }
             System.out.println("Помилка! Виберіть номер від 0 до " + TYPE_MANAGER);
@@ -123,7 +128,10 @@ public class Main {
         try {
             Employee employee;
 
-            if (type == TYPE_CONTRACT || type == TYPE_INTERN) {
+            if (type == TYPE_BASE) {
+                employee = new Employee(fullName, position, salary,
+                        experience, age, email);
+            } else if (type == TYPE_CONTRACT || type == TYPE_INTERN) {
                 int contractMonths = readInt(scanner, "Строк контракту (місяців): ");
                 String company = readText(scanner, "Компанія-замовник: ");
 
@@ -136,7 +144,7 @@ public class Main {
                     employee = new ContractEmployee(fullName, position, salary,
                             experience, age, email, contractMonths, company);
                 }
-            } else if (type == TYPE_FULL_TIME || type == TYPE_MANAGER) {
+            } else {
                 int vacationDays = readInt(scanner, "Днів відпустки на рік: ");
                 double annualBonus = readDouble(scanner, "Річна премія: ");
 
@@ -151,9 +159,6 @@ public class Main {
                     employee = new FullTimeEmployee(fullName, position, salary,
                             experience, age, email, vacationDays, annualBonus);
                 }
-            } else {
-                employee = new Employee(fullName, position, salary,
-                        experience, age, email);
             }
 
             employees.add(employee);
@@ -192,6 +197,18 @@ public class Main {
             System.out.println("   Річний дохід: " + income);
         }
         System.out.println("Сумарний річний дохід усіх працівників: " + totalIncome);
+    }
+
+    /**
+     * Записує всіх працівників зі списку у файл
+     *
+     * @param employees список працівників
+     */
+    private static void saveData(ArrayList<Employee> employees) {
+        if (FileManager.save(employees, FILE_NAME)) {
+            System.out.println("Дані збережено у файл " + FILE_NAME
+                    + " (" + employees.size() + " об'єктів)");
+        }
     }
 
     /**
