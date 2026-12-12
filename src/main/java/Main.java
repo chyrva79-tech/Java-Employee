@@ -200,6 +200,46 @@ public class Main {
     }
 
     /**
+     * Шукає працівників, ПІБ яких містить заданий текст (без урахування регістру)
+     * Колекція не змінюється, результат - новий список
+     *
+     * @param employees список працівників
+     * @param text частина ПІБ
+     * @return новий список знайдених працівників
+     */
+    static ArrayList<Employee> searchByName(ArrayList<Employee> employees, String text) {
+        ArrayList<Employee> result = new ArrayList<>();
+        String lowerText = text.trim().toLowerCase();
+
+        for (Employee employee : employees) {
+            if (employee.getFullName().toLowerCase().contains(lowerText)) {
+                result.add(employee);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Шукає працівників заданого класу (Employee, ContractEmployee,
+     * FullTimeEmployee, Intern, Manager)
+     * Порівнюється точний клас об'єкта, тому нащадки окремого класу не потрапляють
+     *
+     * @param employees список працівників
+     * @param className назва класу
+     * @return новий список знайдених працівників
+     */
+    static ArrayList<Employee> searchByType(ArrayList<Employee> employees, String className) {
+        ArrayList<Employee> result = new ArrayList<>();
+
+        for (Employee employee : employees) {
+            if (employee.getClass().getSimpleName().equals(className)) {
+                result.add(employee);
+            }
+        }
+        return result;
+    }
+
+    /**
      * Записує всіх працівників зі списку у файл
      *
      * @param employees список працівників
