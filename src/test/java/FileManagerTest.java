@@ -21,7 +21,7 @@ class FileManagerTest {
      */
     private Company createCompany() {
         Company company = new Company("ТОВ Софт Груп", "м. Суми");
-        company.addNewEmployee(new Employee("Іван Петренко", Position.DEVELOPER, 25000,
+        company.addNewEmployee(new RegularEmployee("Іван Петренко", Position.DEVELOPER, 25000,
                 3, 30, "ivan@gmail.com"), 1);
         company.addNewEmployee(new ContractEmployee("Оля Коваль", Position.TESTER, 20000,
                 1, 22, "olya@gmail.com", 6, "EPAM"), 1);

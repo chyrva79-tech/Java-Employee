@@ -6,13 +6,6 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
-/**
- * Клас для читання та запису компанії з працівниками у текстовий файл
- * Перший рядок - дані компанії, далі по одному працівнику в рядку,
- * поля розділені ';', останнє поле - кількість ставок
- * Перше поле рядка працівника визначає його клас:
- * Employee, ContractEmployee, FullTimeEmployee, Intern, Manager
- */
 public class FileManager {
     private static final String SEPARATOR = ";";
     private static final int BASE_FIELDS = 7;
@@ -23,17 +16,6 @@ public class FileManager {
     private static final String DEFAULT_COMPANY_NAME = "Компанія";
     private static final String DEFAULT_COMPANY_ADDRESS = "Адресу не вказано";
 
-    /**
-     * Зчитує компанію з файлу
-     * Перший непорожній рядок - дані компанії: Company;назва;адреса
-     * Наступні рядки - працівники: поля працівника;кількість ставок
-     * Працівники додаються через метод addNewEmployee, тому однакові
-     * записи об'єднуються, а їхня кількість додається
-     * Некоректні рядки пропускаються з повідомленням
-     *
-     * @param fileName ім'я файлу
-     * @return зчитана компанія (з назвою за замовчуванням, якщо даних компанії немає)
-     */
     public static Company loadCompany(String fileName) {
         File file = new File(fileName);
 
@@ -83,13 +65,6 @@ public class FileManager {
         return company;
     }
 
-    /**
-     * Записує компанію та всіх її працівників у файл (старий вміст замінюється)
-     *
-     * @param company компанія
-     * @param fileName ім'я файлу
-     * @return true, якщо запис пройшов успішно
-     */
     public static boolean saveCompany(Company company, String fileName) {
         try (BufferedWriter writer = new BufferedWriter(
                 new FileWriter(fileName, StandardCharsets.UTF_8))) {
@@ -108,15 +83,6 @@ public class FileManager {
         }
     }
 
-    /**
-     * Створює компанію з першого рядка файлу
-     * Якщо рядок не є коректними даними компанії, створюється
-     * компанія за замовчуванням
-     *
-     * @param line перший непорожній рядок файлу
-     * @param lineNumber номер рядка
-     * @return компанія
-     */
     private static Company readCompanyHeader(String line, int lineNumber) {
         String[] parts = line.split(SEPARATOR, -1);
 
@@ -134,14 +100,6 @@ public class FileManager {
         return new Company(DEFAULT_COMPANY_NAME, DEFAULT_COMPANY_ADDRESS);
     }
 
-    /**
-     * Розбирає рядок працівника з кількістю (останнє поле)
-     * та додає працівника до компанії
-     *
-     * @param company компанія
-     * @param line рядок файлу
-     * @throws IllegalArgumentException якщо рядок некоректний
-     */
     private static void addEmployeeLine(Company company, String line) {
         int separatorIndex = line.lastIndexOf(SEPARATOR);
 
@@ -154,13 +112,6 @@ public class FileManager {
         company.addNewEmployee(employee, quantity);
     }
 
-    /**
-     * Створює об'єкт потрібного класу з одного рядка файлу
-     *
-     * @param line рядок файлу
-     * @return створений працівник
-     * @throws IllegalArgumentException якщо рядок некоректний
-     */
     public static Employee parseLine(String line) {
         String[] parts = line.split(SEPARATOR, -1);
 
@@ -173,6 +124,7 @@ public class FileManager {
 
         switch (type) {
             case "Employee":
+            case "RegularEmployee":
                 expected = BASE_FIELDS;
                 break;
             case "ContractEmployee":
@@ -202,7 +154,8 @@ public class FileManager {
 
         switch (type) {
             case "Employee":
-                return new Employee(fullName, position, salary, experience, age, email);
+            case "RegularEmployee":
+                return new RegularEmployee(fullName, position, salary, experience, age, email);
             case "ContractEmployee":
                 return new ContractEmployee(fullName, position, salary, experience,
                         age, email, parseInt(parts[7], "строк контракту"), parts[8]);
@@ -223,13 +176,6 @@ public class FileManager {
         }
     }
 
-    /**
-     * Перетворює назву посади (наприклад, DEVELOPER) у значення переліку
-     *
-     * @param value текст з файлу
-     * @return посада
-     * @throws IllegalArgumentException якщо такої посади немає
-     */
     private static Position parsePosition(String value) {
         for (Position position : Position.values()) {
             if (position.name().equalsIgnoreCase(value)) {
@@ -239,14 +185,6 @@ public class FileManager {
         throw new IllegalArgumentException("невідома посада '" + value + "'");
     }
 
-    /**
-     * Перетворює текст у ціле число
-     *
-     * @param value текст з файлу
-     * @param fieldName назва поля для повідомлення про помилку
-     * @return число
-     * @throws IllegalArgumentException якщо текст не є цілим числом
-     */
     private static int parseInt(String value, String fieldName) {
         try {
             return Integer.parseInt(value);
@@ -256,14 +194,6 @@ public class FileManager {
         }
     }
 
-    /**
-     * Перетворює текст у дробове число
-     *
-     * @param value текст з файлу
-     * @param fieldName назва поля для повідомлення про помилку
-     * @return число
-     * @throws IllegalArgumentException якщо текст не є числом
-     */
     private static double parseDouble(String value, String fieldName) {
         try {
             return Double.parseDouble(value);

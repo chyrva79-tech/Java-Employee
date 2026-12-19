@@ -138,7 +138,7 @@ public class Main {
             Employee employee;
 
             if (type == TYPE_BASE) {
-                employee = new Employee(fullName, position, salary,
+                employee = new RegularEmployee(fullName, position, salary,
                         experience, age, email);
             } else if (type == TYPE_CONTRACT || type == TYPE_INTERN) {
                 int contractMonths = readInt(scanner, "Строк контракту (місяців): ");

@@ -17,7 +17,7 @@ class SearchTest {
     void setUp() {
         company = new Company("ТОВ Софт Груп", "м. Суми");
         ArrayList<Employee> employees = new ArrayList<>();
-        employees.add(new Employee("Іван Петренко", Position.DEVELOPER, 25000, 3, 30,
+        employees.add(new RegularEmployee("Іван Петренко", Position.DEVELOPER, 25000, 3, 30,
                 "ivan@gmail.com"));
         employees.add(new ContractEmployee("Оля Коваль", Position.TESTER, 20000, 1, 22,
                 "olya@gmail.com", 6, "EPAM"));
