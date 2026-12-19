@@ -170,6 +170,47 @@ public class Company {
         }
     }
 
+    public boolean update(Employee existingObject, Employee newObject) {
+        if (existingObject == null || newObject == null) {
+            throw new IllegalArgumentException("Працівник не може бути порожнім");
+        }
+
+        int index = employees.indexOf(existingObject);
+
+        if (index < 0) {
+            return false;
+        }
+
+        int sameIndex = employees.indexOf(newObject);
+
+        if (sameIndex >= 0 && sameIndex != index) {
+            int total = quantities.get(sameIndex).intValue() + quantities.get(index).intValue();
+            quantities.set(sameIndex, Integer.valueOf(total));
+            employees.remove(index);
+            quantities.remove(index);
+            return true;
+        }
+
+        employees.set(index, newObject);
+        return true;
+    }
+
+    public boolean delete(Employee existingObject) {
+        if (existingObject == null) {
+            throw new IllegalArgumentException("Працівник не може бути порожнім");
+        }
+
+        int index = employees.indexOf(existingObject);
+
+        if (index < 0) {
+            return false;
+        }
+
+        employees.remove(index);
+        quantities.remove(index);
+        return true;
+    }
+
     public String toFileString() {
         return "Company;" + name.replace(';', ',') + ";" + address.replace(';', ',');
     }

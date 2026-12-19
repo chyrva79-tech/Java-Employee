@@ -10,7 +10,7 @@ public abstract class Employee implements Comparable<Employee>, Identifiable {
     private static final int MAX_EXPERIENCE = 70;
     private static final int MAX_TEXT_LENGTH = 100;
 
-    private final UUID uuid = UUID.randomUUID();
+    private final UUID uuid;
     private String fullName;
     private Position position;
     private double salary;
@@ -20,17 +20,23 @@ public abstract class Employee implements Comparable<Employee>, Identifiable {
 
     protected Employee(String fullName, Position position, double salary,
                     int experience, int age, String email) {
+        this(UUID.randomUUID(), fullName, position, salary, experience, age, email);
+    }
+
+    protected Employee(Employee other) {
+        this(requireNotNull(other).uuid, other.fullName, other.position, other.salary,
+                other.experience, other.age, other.email);
+    }
+
+    private Employee(UUID uuid, String fullName, Position position, double salary,
+                     int experience, int age, String email) {
+        this.uuid = uuid;
         setFullName(fullName);
         setPosition(position);
         setSalary(salary);
         setExperience(experience);
         setAge(age);
         setEmail(email);
-    }
-
-    protected Employee(Employee other) {
-        this(requireNotNull(other).fullName, other.position, other.salary,
-                other.experience, other.age, other.email);
     }
 
     private static Employee requireNotNull(Employee other) {
