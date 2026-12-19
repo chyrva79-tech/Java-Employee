@@ -1,14 +1,8 @@
+import java.io.IOException;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Scanner;
 
-/**
- * Драйвер програми для роботи з ієрархією працівників
- * Ієрархія: Employee -> ContractEmployee -> Intern,
- *           Employee -> FullTimeEmployee -> Manager
- * Працівники зберігаються в компанії (клас Company, агрегація)
- * Під час запуску компанія і працівники зчитуються з файлу input.txt,
- * під час завершення роботи - записуються назад у файл
- */
 public class Main {
     private static final String FILE_NAME = "input.txt";
     private static final int TYPE_BASE = 1;
@@ -19,14 +13,11 @@ public class Main {
     private static final String[] CLASS_NAMES = {"Employee", "ContractEmployee",
             "FullTimeEmployee", "Intern", "Manager"};
 
-    /**
-     * Точка входу в програму
-     *
-     * @param args аргументи командного рядка (не використовуються)
-     */
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         printHeader();
+
+        DatabaseManager database = createDatabaseManager(args);
 
         Company company = FileManager.loadCompany(FILE_NAME);
         System.out.println("Компанія: " + company.getName() + " ("
@@ -43,7 +34,7 @@ public class Main {
                     searchMenu(scanner, company);
                     break;
                 case "2":
-                    createEmployee(scanner, company);
+                    createEmployee(scanner, company, database);
                     break;
                 case "3":
                     printAll(company);
@@ -59,21 +50,15 @@ public class Main {
         }
     }
 
-    /**
-     * Виводить інформаційну шапку програми
-     */
     private static void printHeader() {
         System.out.println("==============================================");
-        System.out.println(" Практична робота №11");
-        System.out.println(" Колекції, агрегація, класи-обгортки");
+        System.out.println(" Практична робота №12");
+        System.out.println(" JDBC, робота з базою даних PostgreSQL");
         System.out.println(" Варіант 4: клас Employee");
         System.out.println(" Виконав: ПІБ, група");
         System.out.println("==============================================");
     }
 
-    /**
-     * Виводить головне меню
-     */
     private static void printMenu() {
         System.out.println("\n МЕНЮ ПРОГРАМИ");
         System.out.println("1. Пошук об'єкта");
@@ -83,13 +68,6 @@ public class Main {
         System.out.print("Виберіть дію: ");
     }
 
-    /**
-     * Виводить список типів і зчитує вибір користувача
-     * Повторює запит, поки номер некоректний
-     *
-     * @param scanner сканер для введення
-     * @return номер типу від TYPE_BASE до TYPE_MANAGER або 0 для повернення до меню
-     */
     private static int readType(Scanner scanner) {
         System.out.println("\n ТИП НОВОГО ОБ'ЄКТА");
         System.out.println("1. Працівник (Employee)");
@@ -109,17 +87,8 @@ public class Main {
         }
     }
 
-    /**
-     * Створює об'єкт обраного типу та додає його до компанії
-     * методом addNewEmployee: якщо такий працівник уже є,
-     * збільшується його кількість ставок
-     * Якщо дані некоректні, об'єкт не додається,
-     * а програма продовжує роботу
-     *
-     * @param scanner сканер для введення
-     * @param company компанія
-     */
-    private static void createEmployee(Scanner scanner, Company company) {
+    private static void createEmployee(Scanner scanner, Company company,
+                                       DatabaseManager database) {
         int type = readType(scanner);
 
         if (type == 0) {
@@ -175,6 +144,7 @@ public class Main {
             if (company.addNewEmployee(employee, quantity)) {
                 System.out.println("Додано: " + employee.getTypeName());
                 System.out.println(employee);
+                saveToDatabase(database, employee, quantity);
             } else {
                 System.out.println("Такий працівник уже є в компанії. "
                         + "Кількість ставок збільшено на " + quantity
@@ -186,14 +156,6 @@ public class Main {
         }
     }
 
-    /**
-     * Виводить інформацію про компанію та всіх її працівників
-     * Поліморфізм: кожен об'єкт обробляється через посилання Employee,
-     * але викликаються перевизначені методи його власного класу
-     * (getTypeName, toString, calculateAnnualIncome)
-     *
-     * @param company компанія
-     */
     private static void printAll(Company company) {
         System.out.println("\n" + company);
 
@@ -205,13 +167,6 @@ public class Main {
         printList(company.getEmployees(), company);
     }
 
-    /**
-     * Виводить список працівників з нумерацією, типом, кількістю ставок
-     * і річним доходом
-     *
-     * @param list список для виведення
-     * @param company компанія, з якої береться кількість ставок
-     */
     private static void printList(ArrayList<Employee> list, Company company) {
         int index = 1;
         for (Employee employee : list) {
@@ -222,13 +177,6 @@ public class Main {
         }
     }
 
-    /**
-     * Підменю пошуку: вибір критерію або повернення до головного меню
-     * Пошук виконують методи класу Company, колекція не змінюється
-     *
-     * @param scanner сканер для введення
-     * @param company компанія
-     */
     private static void searchMenu(Scanner scanner, Company company) {
         while (true) {
             System.out.println("\n ПОШУК ОБ'ЄКТА");
@@ -263,23 +211,11 @@ public class Main {
         }
     }
 
-    /**
-     * Зчитує частину ПІБ та виконує пошук за ПІБ
-     *
-     * @param scanner сканер для введення
-     * @param company компанія
-     */
     private static void runSearchByName(Scanner scanner, Company company) {
         String text = readText(scanner, "Введіть ПІБ або його частину: ");
         printSearchResults(company.searchByName(text), company);
     }
 
-    /**
-     * Зчитує тип працівника та виконує пошук за типом
-     *
-     * @param scanner сканер для введення
-     * @param company компанія
-     */
     private static void runSearchByType(Scanner scanner, Company company) {
         System.out.println("Типи працівників:");
         for (int i = 0; i < CLASS_NAMES.length; i++) {
@@ -297,24 +233,11 @@ public class Main {
         }
     }
 
-    /**
-     * Зчитує посаду та виконує пошук за посадою
-     *
-     * @param scanner сканер для введення
-     * @param company компанія
-     */
     private static void runSearchByPosition(Scanner scanner, Company company) {
         Position position = readPosition(scanner);
         printSearchResults(company.searchByPosition(position), company);
     }
 
-    /**
-     * Зчитує межі зарплати та виконує пошук за діапазоном
-     * Межі повинні бути невід'ємними, мінімум не більший за максимум
-     *
-     * @param scanner сканер для введення
-     * @param company компанія
-     */
     private static void runSearchBySalary(Scanner scanner, Company company) {
         double min = readDouble(scanner, "Мінімальна зарплата: ");
         double max = readDouble(scanner, "Максимальна зарплата: ");
@@ -330,12 +253,6 @@ public class Main {
         printSearchResults(company.searchBySalaryRange(min, max), company);
     }
 
-    /**
-     * Виводить результати пошуку або повідомлення, що нічого не знайдено
-     *
-     * @param results знайдені працівники
-     * @param company компанія, з якої береться кількість ставок
-     */
     private static void printSearchResults(ArrayList<Employee> results, Company company) {
         if (results.isEmpty()) {
             System.out.println("Жоден об'єкт не відповідає умовам пошуку");
@@ -346,11 +263,42 @@ public class Main {
         printList(results, company);
     }
 
-    /**
-     * Записує компанію та всіх її працівників у файл
-     *
-     * @param company компанія
-     */
+    private static DatabaseManager createDatabaseManager(String[] args) {
+        if (args.length == 0) {
+            System.out.println("Файл налаштувань БД не передано в args. "
+                    + "Робота без бази даних");
+            return null;
+        }
+
+        try {
+            DatabaseManager database = DatabaseManager.fromFile(args[0]);
+            System.out.println("Налаштування БД зчитано з " + args[0]
+                    + " (" + database.getUrl() + ")");
+            return database;
+        } catch (IOException e) {
+            System.out.println("Не вдалося прочитати файл " + args[0]
+                    + ": " + e.getMessage() + ". Робота без бази даних");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка в налаштуваннях БД: " + e.getMessage()
+                    + ". Робота без бази даних");
+        }
+        return null;
+    }
+
+    private static void saveToDatabase(DatabaseManager database, Employee employee,
+                                       int quantity) {
+        if (database == null) {
+            return;
+        }
+
+        try {
+            database.insertEmployee(employee, quantity);
+            System.out.println("Працівника записано в базу даних");
+        } catch (SQLException e) {
+            System.out.println("Помилка запису в базу даних: " + e.getMessage());
+        }
+    }
+
     private static void saveData(Company company) {
         if (FileManager.saveCompany(company, FILE_NAME)) {
             System.out.println("Дані збережено у файл " + FILE_NAME
@@ -358,13 +306,6 @@ public class Main {
         }
     }
 
-    /**
-     * Виводить список посад і зчитує номер обраної
-     * Повторює запит, поки номер некоректний
-     *
-     * @param scanner сканер для введення
-     * @return обрана посада
-     */
     private static Position readPosition(Scanner scanner) {
         Position[] positions = Position.values();
 
@@ -384,13 +325,6 @@ public class Main {
         }
     }
 
-    /**
-     * Зчитує непорожній текст; повторює запит, поки рядок порожній
-     *
-     * @param scanner сканер для введення
-     * @param prompt текст запиту
-     * @return введений текст без зайвих пробілів
-     */
     private static String readText(Scanner scanner, String prompt) {
         while (true) {
             System.out.print(prompt);
@@ -403,13 +337,6 @@ public class Main {
         }
     }
 
-    /**
-     * Зчитує ціле число; повторює запит при нечисловому введенні
-     *
-     * @param scanner сканер для введення
-     * @param prompt текст запиту
-     * @return введене число
-     */
     private static int readInt(Scanner scanner, String prompt) {
         while (true) {
             System.out.print(prompt);
@@ -423,14 +350,6 @@ public class Main {
         }
     }
 
-    /**
-     * Зчитує дробове число (кома теж допускається);
-     * повторює запит при нечисловому введенні
-     *
-     * @param scanner сканер для введення
-     * @param prompt текст запиту
-     * @return введене число
-     */
     private static double readDouble(Scanner scanner, String prompt) {
         while (true) {
             System.out.print(prompt);
