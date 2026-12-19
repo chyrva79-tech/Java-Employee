@@ -1,14 +1,6 @@
 import java.util.ArrayList;
 import java.util.Scanner;
 
-/**
- * Драйвер програми для роботи з ієрархією працівників
- * Ієрархія: Employee -> ContractEmployee -> Intern,
- *           Employee -> FullTimeEmployee -> Manager
- * Усі об'єкти зберігаються в одній колекції ArrayList
- * Під час запуску дані зчитуються з файлу input.txt,
- * під час завершення роботи - записуються назад у файл
- */
 public class Main {
     private static final String FILE_NAME = "input.txt";
     private static final int TYPE_BASE = 1;
@@ -16,21 +8,18 @@ public class Main {
     private static final int TYPE_FULL_TIME = 3;
     private static final int TYPE_INTERN = 4;
     private static final int TYPE_MANAGER = 5;
-    private static final String[] CLASS_NAMES = {"Employee", "ContractEmployee",
+    private static final String[] CLASS_NAMES = {"RegularEmployee", "ContractEmployee",
             "FullTimeEmployee", "Intern", "Manager"};
 
-    /**
-     * Точка входу в програму
-     *
-     * @param args аргументи командного рядка (не використовуються)
-     */
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         printHeader();
 
-        ArrayList<Employee> employees = FileManager.load(FILE_NAME);
-        System.out.println("Зчитано з файлу " + FILE_NAME + ": "
-                + employees.size() + " об'єктів");
+        Company company = FileManager.loadCompany(FILE_NAME);
+        System.out.println("Компанія: " + company.getName() + " ("
+                + company.getAddress() + "), працівників: "
+                + company.getEmployeeCount() + ", ставок: "
+                + company.getTotalQuantity());
 
         while (true) {
             printMenu();
@@ -38,59 +27,50 @@ public class Main {
 
             switch (choice) {
                 case "1":
-                    searchMenu(scanner, employees);
+                    searchMenu(scanner, company);
                     break;
                 case "2":
-                    createEmployee(scanner, employees);
+                    createEmployee(scanner, company);
                     break;
                 case "3":
-                    printAll(employees);
+                    printAll(company);
                     break;
                 case "4":
-                    saveData(employees);
+                    printSorted(company);
+                    break;
+                case "5":
+                    saveData(company);
                     System.out.println("Роботу завершено");
                     scanner.close();
                     return;
                 default:
-                    System.out.println("Помилка! Виберіть пункт від 1 до 4");
+                    System.out.println("Помилка! Виберіть пункт від 1 до 5");
             }
         }
     }
 
-    /**
-     * Виводить інформаційну шапку програми
-     */
     private static void printHeader() {
         System.out.println("==============================================");
-        System.out.println(" Практична робота №10");
-        System.out.println(" Пошук у колекціях");
+        System.out.println(" Практична робота №13");
+        System.out.println(" Абстрактні класи, інтерфейс Comparable");
         System.out.println(" Варіант 4: клас Employee");
         System.out.println(" Виконав: ПІБ, група");
         System.out.println("==============================================");
     }
 
-    /**
-     * Виводить головне меню
-     */
     private static void printMenu() {
         System.out.println("\n МЕНЮ ПРОГРАМИ");
         System.out.println("1. Пошук об'єкта");
         System.out.println("2. Створити новий об'єкт");
         System.out.println("3. Вивести інформацію про всі об'єкти");
-        System.out.println("4. Завершити роботу");
+        System.out.println("4. Вивести відсортовану інформацію про всі об'єкти");
+        System.out.println("5. Завершити роботу");
         System.out.print("Виберіть дію: ");
     }
 
-    /**
-     * Виводить список типів і зчитує вибір користувача
-     * Повторює запит, поки номер некоректний
-     *
-     * @param scanner сканер для введення
-     * @return номер типу від TYPE_BASE до TYPE_MANAGER або 0 для повернення до меню
-     */
     private static int readType(Scanner scanner) {
         System.out.println("\n ТИП НОВОГО ОБ'ЄКТА");
-        System.out.println("1. Працівник (Employee)");
+        System.out.println("1. Працівник (RegularEmployee)");
         System.out.println("2. Працівник за контрактом (ContractEmployee)");
         System.out.println("3. Штатний працівник (FullTimeEmployee)");
         System.out.println("4. Стажер (Intern)");
@@ -107,16 +87,7 @@ public class Main {
         }
     }
 
-    /**
-     * Створює об'єкт обраного типу та додає його до спільного списку
-     * Об'єкти всіх типів зберігаються в одному ArrayList базового типу
-     * Якщо конструктор кидає виняток, об'єкт не додається,
-     * а програма продовжує роботу
-     *
-     * @param scanner сканер для введення
-     * @param employees список працівників
-     */
-    private static void createEmployee(Scanner scanner, ArrayList<Employee> employees) {
+    private static void createEmployee(Scanner scanner, Company company) {
         int type = readType(scanner);
 
         if (type == 0) {
@@ -135,20 +106,20 @@ public class Main {
             Employee employee;
 
             if (type == TYPE_BASE) {
-                employee = new Employee(fullName, position, salary,
+                employee = new RegularEmployee(fullName, position, salary,
                         experience, age, email);
             } else if (type == TYPE_CONTRACT || type == TYPE_INTERN) {
                 int contractMonths = readInt(scanner, "Строк контракту (місяців): ");
-                String company = readText(scanner, "Компанія-замовник: ");
+                String customer = readText(scanner, "Компанія-замовник: ");
 
                 if (type == TYPE_INTERN) {
                     String university = readText(scanner, "Університет: ");
                     double stipend = readDouble(scanner, "Стипендія на місяць: ");
                     employee = new Intern(fullName, position, salary, experience,
-                            age, email, contractMonths, company, university, stipend);
+                            age, email, contractMonths, customer, university, stipend);
                 } else {
                     employee = new ContractEmployee(fullName, position, salary,
-                            experience, age, email, contractMonths, company);
+                            experience, age, email, contractMonths, customer);
                 }
             } else {
                 int vacationDays = readInt(scanner, "Днів відпустки на рік: ");
@@ -167,61 +138,54 @@ public class Main {
                 }
             }
 
-            employees.add(employee);
-            System.out.println("Створено: " + employee.getTypeName());
-            System.out.println(employee);
+            int quantity = readInt(scanner, "Кількість ставок: ");
+
+            if (company.addNewEmployee(employee, quantity)) {
+                System.out.println("Додано: " + employee.getTypeName());
+                System.out.println(employee);
+            } else {
+                System.out.println("Такий працівник уже є в компанії. "
+                        + "Кількість ставок збільшено на " + quantity
+                        + " (тепер " + company.getQuantity(employee) + ")");
+            }
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка! " + e.getMessage());
             System.out.println("Об'єкт не створено");
         }
     }
 
-    /**
-     * Виводить інформацію про всіх працівників зі списку
-     * Поліморфізм: кожен об'єкт обробляється через посилання Employee,
-     * але викликаються перевизначені методи його власного класу
-     * (getTypeName, toString, calculateAnnualIncome)
-     *
-     * @param employees список працівників
-     */
-    private static void printAll(ArrayList<Employee> employees) {
-        if (employees.isEmpty()) {
-            System.out.println("Список працівників порожній");
+    private static void printAll(Company company) {
+        System.out.println("\n" + company);
+
+        if (company.getEmployeeCount() == 0) {
+            System.out.println("У компанії немає працівників");
             return;
         }
 
-        System.out.println("\nПрацівників у списку: " + employees.size());
-        printList(employees);
-
-        double totalIncome = 0;
-        for (Employee employee : employees) {
-            totalIncome += employee.calculateAnnualIncome();
-        }
-        System.out.println("Сумарний річний дохід усіх працівників: " + totalIncome);
+        printList(company.getEmployees(), company);
     }
 
-    /**
-     * Виводить список працівників з нумерацією, типом і річним доходом
-     *
-     * @param list список для виведення
-     */
-    private static void printList(ArrayList<Employee> list) {
+    private static void printSorted(Company company) {
+        if (company.getEmployeeCount() == 0) {
+            System.out.println("У компанії немає працівників");
+            return;
+        }
+
+        System.out.println("\nПрацівники, відсортовані за ПІБ:");
+        printList(company.getSortedEmployees(), company);
+    }
+
+    private static void printList(ArrayList<Employee> list, Company company) {
         int index = 1;
         for (Employee employee : list) {
             System.out.println(index++ + ". " + employee.getTypeName());
             System.out.println("   " + employee);
-            System.out.println("   Річний дохід: " + employee.calculateAnnualIncome());
+            System.out.println("   Кількість ставок: " + company.getQuantity(employee)
+                    + ", річний дохід: " + employee.calculateAnnualIncome());
         }
     }
 
-    /**
-     * Підменю пошуку: вибір критерію або повернення до головного меню
-     * Колекція під час пошуку не змінюється
-     *
-     * @param scanner сканер для введення
-     * @param employees список працівників
-     */
-    private static void searchMenu(Scanner scanner, ArrayList<Employee> employees) {
+    private static void searchMenu(Scanner scanner, Company company) {
         while (true) {
             System.out.println("\n ПОШУК ОБ'ЄКТА");
             System.out.println("1. За ПІБ (частина ПІБ)");
@@ -235,16 +199,16 @@ public class Main {
 
             switch (choice) {
                 case "1":
-                    runSearchByName(scanner, employees);
+                    runSearchByName(scanner, company);
                     break;
                 case "2":
-                    runSearchByType(scanner, employees);
+                    runSearchByType(scanner, company);
                     break;
                 case "3":
-                    runSearchByPosition(scanner, employees);
+                    runSearchByPosition(scanner, company);
                     break;
                 case "4":
-                    runSearchBySalary(scanner, employees);
+                    runSearchBySalary(scanner, company);
                     break;
                 case "0":
                     System.out.println("Повернення до головного меню");
@@ -255,24 +219,12 @@ public class Main {
         }
     }
 
-    /**
-     * Зчитує частину ПІБ та виконує пошук за ПІБ
-     *
-     * @param scanner сканер для введення
-     * @param employees список працівників
-     */
-    private static void runSearchByName(Scanner scanner, ArrayList<Employee> employees) {
+    private static void runSearchByName(Scanner scanner, Company company) {
         String text = readText(scanner, "Введіть ПІБ або його частину: ");
-        printSearchResults(searchByName(employees, text));
+        printSearchResults(company.searchByName(text), company);
     }
 
-    /**
-     * Зчитує тип працівника та виконує пошук за типом
-     *
-     * @param scanner сканер для введення
-     * @param employees список працівників
-     */
-    private static void runSearchByType(Scanner scanner, ArrayList<Employee> employees) {
+    private static void runSearchByType(Scanner scanner, Company company) {
         System.out.println("Типи працівників:");
         for (int i = 0; i < CLASS_NAMES.length; i++) {
             System.out.println((i + 1) + ". " + CLASS_NAMES[i]);
@@ -282,32 +234,19 @@ public class Main {
             int number = readInt(scanner, "Виберіть тип: ");
 
             if (number >= 1 && number <= CLASS_NAMES.length) {
-                printSearchResults(searchByType(employees, CLASS_NAMES[number - 1]));
+                printSearchResults(company.searchByType(CLASS_NAMES[number - 1]), company);
                 return;
             }
             System.out.println("Помилка! Виберіть номер від 1 до " + CLASS_NAMES.length);
         }
     }
 
-    /**
-     * Зчитує посаду та виконує пошук за посадою
-     *
-     * @param scanner сканер для введення
-     * @param employees список працівників
-     */
-    private static void runSearchByPosition(Scanner scanner, ArrayList<Employee> employees) {
+    private static void runSearchByPosition(Scanner scanner, Company company) {
         Position position = readPosition(scanner);
-        printSearchResults(searchByPosition(employees, position));
+        printSearchResults(company.searchByPosition(position), company);
     }
 
-    /**
-     * Зчитує межі зарплати та виконує пошук за діапазоном
-     * Межі повинні бути невід'ємними, мінімум не більший за максимум
-     *
-     * @param scanner сканер для введення
-     * @param employees список працівників
-     */
-    private static void runSearchBySalary(Scanner scanner, ArrayList<Employee> employees) {
+    private static void runSearchBySalary(Scanner scanner, Company company) {
         double min = readDouble(scanner, "Мінімальна зарплата: ");
         double max = readDouble(scanner, "Максимальна зарплата: ");
 
@@ -319,122 +258,26 @@ public class Main {
             System.out.println("Помилка! Мінімальна зарплата більша за максимальну");
             return;
         }
-        printSearchResults(searchBySalaryRange(employees, min, max));
+        printSearchResults(company.searchBySalaryRange(min, max), company);
     }
 
-    /**
-     * Виводить результати пошуку або повідомлення, що нічого не знайдено
-     *
-     * @param results знайдені працівники
-     */
-    private static void printSearchResults(ArrayList<Employee> results) {
+    private static void printSearchResults(ArrayList<Employee> results, Company company) {
         if (results.isEmpty()) {
             System.out.println("Жоден об'єкт не відповідає умовам пошуку");
             return;
         }
 
         System.out.println("Знайдено об'єктів: " + results.size());
-        printList(results);
+        printList(results, company);
     }
 
-    /**
-     * Шукає працівників, ПІБ яких містить заданий текст (без урахування регістру)
-     * Колекція не змінюється, результат - новий список
-     *
-     * @param employees список працівників
-     * @param text частина ПІБ
-     * @return новий список знайдених працівників
-     */
-    static ArrayList<Employee> searchByName(ArrayList<Employee> employees, String text) {
-        ArrayList<Employee> result = new ArrayList<>();
-        String lowerText = text.trim().toLowerCase();
-
-        for (Employee employee : employees) {
-            if (employee.getFullName().toLowerCase().contains(lowerText)) {
-                result.add(employee);
-            }
-        }
-        return result;
-    }
-
-    /**
-     * Шукає працівників заданого класу (Employee, ContractEmployee,
-     * FullTimeEmployee, Intern, Manager)
-     * Порівнюється точний клас об'єкта, тому нащадки окремого класу не потрапляють
-     *
-     * @param employees список працівників
-     * @param className назва класу
-     * @return новий список знайдених працівників
-     */
-    static ArrayList<Employee> searchByType(ArrayList<Employee> employees, String className) {
-        ArrayList<Employee> result = new ArrayList<>();
-
-        for (Employee employee : employees) {
-            if (employee.getClass().getSimpleName().equals(className)) {
-                result.add(employee);
-            }
-        }
-        return result;
-    }
-
-    /**
-     * Шукає працівників із заданою посадою
-     *
-     * @param employees список працівників
-     * @param position посада
-     * @return новий список знайдених працівників
-     */
-    static ArrayList<Employee> searchByPosition(ArrayList<Employee> employees,
-                                                Position position) {
-        ArrayList<Employee> result = new ArrayList<>();
-
-        for (Employee employee : employees) {
-            if (employee.getPosition() == position) {
-                result.add(employee);
-            }
-        }
-        return result;
-    }
-
-    /**
-     * Шукає працівників із зарплатою в межах [min; max] включно
-     *
-     * @param employees список працівників
-     * @param min мінімальна зарплата
-     * @param max максимальна зарплата
-     * @return новий список знайдених працівників
-     */
-    static ArrayList<Employee> searchBySalaryRange(ArrayList<Employee> employees,
-                                                   double min, double max) {
-        ArrayList<Employee> result = new ArrayList<>();
-
-        for (Employee employee : employees) {
-            if (employee.getSalary() >= min && employee.getSalary() <= max) {
-                result.add(employee);
-            }
-        }
-        return result;
-    }
-
-    /**
-     * Записує всіх працівників зі списку у файл
-     *
-     * @param employees список працівників
-     */
-    private static void saveData(ArrayList<Employee> employees) {
-        if (FileManager.save(employees, FILE_NAME)) {
+    private static void saveData(Company company) {
+        if (FileManager.saveCompany(company, FILE_NAME)) {
             System.out.println("Дані збережено у файл " + FILE_NAME
-                    + " (" + employees.size() + " об'єктів)");
+                    + " (" + company.getEmployeeCount() + " працівників)");
         }
     }
 
-    /**
-     * Виводить список посад і зчитує номер обраної
-     * Повторює запит, поки номер некоректний
-     *
-     * @param scanner сканер для введення
-     * @return обрана посада
-     */
     private static Position readPosition(Scanner scanner) {
         Position[] positions = Position.values();
 
@@ -454,13 +297,6 @@ public class Main {
         }
     }
 
-    /**
-     * Зчитує непорожній текст; повторює запит, поки рядок порожній
-     *
-     * @param scanner сканер для введення
-     * @param prompt текст запиту
-     * @return введений текст без зайвих пробілів
-     */
     private static String readText(Scanner scanner, String prompt) {
         while (true) {
             System.out.print(prompt);
@@ -473,13 +309,6 @@ public class Main {
         }
     }
 
-    /**
-     * Зчитує ціле число; повторює запит при нечисловому введенні
-     *
-     * @param scanner сканер для введення
-     * @param prompt текст запиту
-     * @return введене число
-     */
     private static int readInt(Scanner scanner, String prompt) {
         while (true) {
             System.out.print(prompt);
@@ -493,14 +322,6 @@ public class Main {
         }
     }
 
-    /**
-     * Зчитує дробове число (кома теж допускається);
-     * повторює запит при нечисловому введенні
-     *
-     * @param scanner сканер для введення
-     * @param prompt текст запиту
-     * @return введене число
-     */
     private static double readDouble(Scanner scanner, String prompt) {
         while (true) {
             System.out.print(prompt);

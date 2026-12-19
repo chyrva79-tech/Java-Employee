@@ -1,0 +1,153 @@
+import java.util.ArrayList;
+import java.util.Collections;
+
+public class Company {
+    private static final int MAX_TEXT_LENGTH = 100;
+
+    private String name;
+    private String address;
+    private ArrayList<Employee> employees;
+    private ArrayList<Integer> quantities;
+
+    public Company(String name, String address) {
+        setName(name);
+        setAddress(address);
+        employees = new ArrayList<>();
+        quantities = new ArrayList<>();
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = checkText(name, "Назва компанії");
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = checkText(address, "Адреса компанії");
+    }
+
+    public boolean addNewEmployee(Employee emp, int quantity) {
+        if (emp == null) {
+            throw new IllegalArgumentException("Працівник не може бути порожнім");
+        }
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("Кількість повинна бути більшою за нуль");
+        }
+
+        int index = employees.indexOf(emp);
+
+        if (index >= 0) {
+            Integer current = quantities.get(index);
+            quantities.set(index, Integer.valueOf(current.intValue() + quantity));
+            return false;
+        }
+
+        employees.add(emp);
+        quantities.add(Integer.valueOf(quantity));
+        return true;
+    }
+
+    public ArrayList<Employee> getEmployees() {
+        return new ArrayList<>(employees);
+    }
+
+    public ArrayList<Employee> getSortedEmployees() {
+        ArrayList<Employee> sorted = new ArrayList<>(employees);
+        Collections.sort(sorted);
+        return sorted;
+    }
+
+    public int getQuantity(Employee emp) {
+        int index = employees.indexOf(emp);
+
+        if (index < 0) {
+            return 0;
+        }
+        return quantities.get(index).intValue();
+    }
+
+    public int getEmployeeCount() {
+        return employees.size();
+    }
+
+    public int getTotalQuantity() {
+        int total = 0;
+        for (Integer quantity : quantities) {
+            total += quantity.intValue();
+        }
+        return total;
+    }
+
+    public ArrayList<Employee> searchByName(String text) {
+        ArrayList<Employee> result = new ArrayList<>();
+        String lowerText = text.trim().toLowerCase();
+
+        for (Employee employee : employees) {
+            if (employee.getFullName().toLowerCase().contains(lowerText)) {
+                result.add(employee);
+            }
+        }
+        return result;
+    }
+
+    public ArrayList<Employee> searchByType(String className) {
+        ArrayList<Employee> result = new ArrayList<>();
+
+        for (Employee employee : employees) {
+            if (employee.getClass().getSimpleName().equals(className)) {
+                result.add(employee);
+            }
+        }
+        return result;
+    }
+
+    public ArrayList<Employee> searchByPosition(Position position) {
+        ArrayList<Employee> result = new ArrayList<>();
+
+        for (Employee employee : employees) {
+            if (employee.getPosition() == position) {
+                result.add(employee);
+            }
+        }
+        return result;
+    }
+
+    public ArrayList<Employee> searchBySalaryRange(double min, double max) {
+        ArrayList<Employee> result = new ArrayList<>();
+
+        for (Employee employee : employees) {
+            if (employee.getSalary() >= min && employee.getSalary() <= max) {
+                result.add(employee);
+            }
+        }
+        return result;
+    }
+
+    public String toFileString() {
+        return "Company;" + name.replace(';', ',') + ";" + address.replace(';', ',');
+    }
+
+    private static String checkText(String value, String fieldName) {
+        if (value == null || value.trim().isEmpty()) {
+            throw new IllegalArgumentException(fieldName + " не може бути порожньою");
+        }
+        if (value.trim().length() > MAX_TEXT_LENGTH) {
+            throw new IllegalArgumentException(fieldName + " не може бути довшою за "
+                    + MAX_TEXT_LENGTH + " символів");
+        }
+        return value.trim();
+    }
+
+    @Override
+    public String toString() {
+        return "Company{name='" + name + "', address='" + address
+                + "', employees=" + employees.size()
+                + ", totalQuantity=" + getTotalQuantity() + "}";
+    }
+}

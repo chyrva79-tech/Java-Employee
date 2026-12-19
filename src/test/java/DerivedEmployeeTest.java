@@ -80,7 +80,7 @@ class DerivedEmployeeTest {
      */
     @Test
     void shouldCalculateIncomeDifferently() {
-        Employee base = new Employee("Іван Петренко", Position.DEVELOPER, 25000, 3, 30,
+        Employee base = new RegularEmployee("Іван Петренко", Position.DEVELOPER, 25000, 3, 30,
                 "ivan@gmail.com");
         Employee contract = createContract();
         Employee fullTime = createFullTime();
@@ -97,7 +97,7 @@ class DerivedEmployeeTest {
     @Test
     void shouldDemonstratePolymorphismInList() {
         ArrayList<Employee> employees = new ArrayList<>();
-        employees.add(new Employee("Іван Петренко", Position.DEVELOPER, 25000, 3, 30,
+        employees.add(new RegularEmployee("Іван Петренко", Position.DEVELOPER, 25000, 3, 30,
                 "ivan@gmail.com"));
         employees.add(createContract());
         employees.add(createFullTime());
@@ -129,7 +129,7 @@ class DerivedEmployeeTest {
      */
     @Test
     void shouldNotEqualDifferentClasses() {
-        Employee base = new Employee("Оля Коваль", Position.TESTER, 20000, 1, 22,
+        Employee base = new RegularEmployee("Оля Коваль", Position.TESTER, 20000, 1, 22,
                 "olya@gmail.com");
 
         assertNotEquals(base, createContract());

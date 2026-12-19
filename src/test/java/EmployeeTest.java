@@ -10,7 +10,7 @@ class EmployeeTest {
      * Створює коректного працівника для тестів
      */
     private Employee createValidEmployee() {
-        return new Employee("Іван Петренко", Position.DEVELOPER, 25000, 3, 30,
+        return new RegularEmployee("Іван Петренко", Position.DEVELOPER, 25000, 3, 30,
                 "ivan@gmail.com");
     }
 
@@ -47,7 +47,7 @@ class EmployeeTest {
     @Test
     void shouldThrowExceptionWhenInvalidConstructorData() {
         assertThrows(IllegalArgumentException.class, () -> {
-            new Employee("", Position.DEVELOPER, -5, -1, 10, null);
+            new RegularEmployee("", Position.DEVELOPER, -5, -1, 10, null);
         });
     }
 

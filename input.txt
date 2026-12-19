@@ -1,5 +1,6 @@
-Employee;Іван Петренко;DEVELOPER;25000.0;3;30;ivan@gmail.com
-ContractEmployee;Оля Коваль;TESTER;20000.0;1;22;olya@gmail.com;6;EPAM
-FullTimeEmployee;Петро Сидоренко;MANAGER;30000.0;5;35;petro@ukr.net;24;10000.0
-Intern;Аня Мельник;TESTER;10000.0;0;20;anya@gmail.com;6;SoftServe;СумДУ;3000.0
-Manager;Олег Бойко;MANAGER;50000.0;10;40;oleg@gmail.com;24;20000.0;5;1000.0
+Company;ТОВ Софт Груп;м. Суми, вул. Покровська, 1
+Employee;Іван Петренко;DEVELOPER;25000.0;3;30;ivan@gmail.com;1
+ContractEmployee;Оля Коваль;TESTER;20000.0;1;22;olya@gmail.com;6;EPAM;1
+FullTimeEmployee;Петро Сидоренко;MANAGER;30000.0;5;35;petro@ukr.net;24;10000.0;2
+Intern;Аня Мельник;TESTER;10000.0;0;20;anya@gmail.com;6;SoftServe;СумДУ;3000.0;1
+Manager;Олег Бойко;MANAGER;50000.0;10;40;oleg@gmail.com;24;20000.0;5;1000.0;1
