@@ -34,26 +34,32 @@ public class Main {
                     createEmployee(scanner, company);
                     break;
                 case "3":
-                    printAll(company);
+                    modifyEmployee(scanner, company);
                     break;
                 case "4":
-                    sortMenu(scanner, company);
+                    deleteEmployee(scanner, company);
                     break;
                 case "5":
+                    printAll(company);
+                    break;
+                case "6":
+                    sortMenu(scanner, company);
+                    break;
+                case "7":
                     saveData(company);
                     System.out.println("Роботу завершено");
                     scanner.close();
                     return;
                 default:
-                    System.out.println("Помилка! Виберіть пункт від 1 до 5");
+                    System.out.println("Помилка! Виберіть пункт від 1 до 7");
             }
         }
     }
 
     private static void printHeader() {
         System.out.println("==============================================");
-        System.out.println(" Практична робота №16");
-        System.out.println(" UUID, інтерфейс Identifiable, JavaFX GUI");
+        System.out.println(" Практична робота №17");
+        System.out.println(" Модифікація та видалення елементів колекції");
         System.out.println(" Варіант 4: клас Employee");
         System.out.println("==============================================");
     }
@@ -62,9 +68,11 @@ public class Main {
         System.out.println("\n МЕНЮ ПРОГРАМИ");
         System.out.println("1. Пошук об'єкта");
         System.out.println("2. Створити новий об'єкт");
-        System.out.println("3. Вивести інформацію про всі об'єкти");
-        System.out.println("4. Вивести відсортовану інформацію про всі об'єкти");
-        System.out.println("5. Завершити роботу");
+        System.out.println("3. Модифікувати об'єкт");
+        System.out.println("4. Видалити об'єкт");
+        System.out.println("5. Вивести інформацію про всі об'єкти");
+        System.out.println("6. Вивести відсортовану інформацію про всі об'єкти");
+        System.out.println("7. Завершити роботу");
         System.out.print("Виберіть дію: ");
     }
 
@@ -151,6 +159,122 @@ public class Main {
         } catch (IllegalArgumentException e) {
             System.out.println("Помилка! " + e.getMessage());
             System.out.println("Об'єкт не створено");
+        }
+    }
+
+    private static Employee chooseEmployee(Scanner scanner, Company company, String action) {
+        if (company.getEmployeeCount() == 0) {
+            System.out.println("У компанії немає працівників");
+            return null;
+        }
+
+        ArrayList<Employee> employees = company.getEmployees();
+        System.out.println("\nОберіть працівника для " + action + ":");
+        for (int i = 0; i < employees.size(); i++) {
+            System.out.println((i + 1) + ". " + employees.get(i).getShortInfo());
+        }
+        System.out.println("0. Повернутися до головного меню");
+
+        while (true) {
+            int number = readInt(scanner, "Номер працівника: ");
+
+            if (number == 0) {
+                System.out.println("Повернення до головного меню");
+                return null;
+            }
+            if (number >= 1 && number <= employees.size()) {
+                return employees.get(number - 1);
+            }
+            System.out.println("Помилка! Виберіть номер від 0 до " + employees.size());
+        }
+    }
+
+    private static void modifyEmployee(Scanner scanner, Company company) {
+        Employee original = chooseEmployee(scanner, company, "модифікації");
+
+        if (original == null) {
+            return;
+        }
+
+        System.out.println("\n АТРИБУТ ДЛЯ ЗМІНИ");
+        System.out.println("1. ПІБ");
+        System.out.println("2. Посада");
+        System.out.println("3. Зарплата");
+        System.out.println("4. Стаж");
+        System.out.println("5. Вік");
+        System.out.println("6. Email");
+        System.out.println("0. Скасувати");
+
+        int attribute;
+        while (true) {
+            attribute = readInt(scanner, "Виберіть атрибут: ");
+
+            if (attribute >= 0 && attribute <= 6) {
+                break;
+            }
+            System.out.println("Помилка! Виберіть номер від 0 до 6");
+        }
+
+        if (attribute == 0) {
+            System.out.println("Модифікацію скасовано");
+            return;
+        }
+
+        Employee changed = original.copy();
+
+        try {
+            switch (attribute) {
+                case 1:
+                    changed.setFullName(readText(scanner, "Нове ПІБ: "));
+                    break;
+                case 2:
+                    changed.setPosition(readPosition(scanner));
+                    break;
+                case 3:
+                    changed.setSalary(readDouble(scanner, "Нова зарплата: "));
+                    break;
+                case 4:
+                    changed.setExperience(readInt(scanner, "Новий стаж (років): "));
+                    break;
+                case 5:
+                    changed.setAge(readInt(scanner, "Новий вік: "));
+                    break;
+                default:
+                    changed.setEmail(readText(scanner, "Новий email: "));
+            }
+
+            if (company.update(original, changed)) {
+                System.out.println("Працівника оновлено:");
+                System.out.println("   " + changed);
+            } else {
+                System.out.println("Працівника не знайдено");
+            }
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка! " + e.getMessage() + ". Дані не змінено");
+        }
+    }
+
+    private static void deleteEmployee(Scanner scanner, Company company) {
+        Employee employee = chooseEmployee(scanner, company, "видалення");
+
+        if (employee == null) {
+            return;
+        }
+
+        String answer = readText(scanner, "Видалити " + employee.getFullName()
+                + "? (так/ні): ").toLowerCase();
+
+        if (!answer.equals("так") && !answer.equals("т")
+                && !answer.equals("yes") && !answer.equals("y")) {
+            System.out.println("Видалення скасовано");
+            return;
+        }
+
+        if (company.delete(employee)) {
+            System.out.println("Працівника видалено. Залишилось працівників: "
+                    + company.getEmployeeCount());
+        } else {
+            System.out.println("Працівника не знайдено");
         }
     }
 
