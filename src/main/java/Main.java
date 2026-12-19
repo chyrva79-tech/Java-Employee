@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Scanner;
 
 public class Main {
@@ -36,7 +37,7 @@ public class Main {
                     printAll(company);
                     break;
                 case "4":
-                    printSorted(company);
+                    sortMenu(scanner, company);
                     break;
                 case "5":
                     saveData(company);
@@ -51,8 +52,8 @@ public class Main {
 
     private static void printHeader() {
         System.out.println("==============================================");
-        System.out.println(" Практична робота №13");
-        System.out.println(" Абстрактні класи, інтерфейс Comparable");
+        System.out.println(" Практична робота №14");
+        System.out.println(" Внутрішні класи, інтерфейс Comparator");
         System.out.println(" Варіант 4: клас Employee");
         System.out.println(" Виконав: ПІБ, група");
         System.out.println("==============================================");
@@ -165,14 +166,49 @@ public class Main {
         printList(company.getEmployees(), company);
     }
 
-    private static void printSorted(Company company) {
+    private static void sortMenu(Scanner scanner, Company company) {
         if (company.getEmployeeCount() == 0) {
             System.out.println("У компанії немає працівників");
             return;
         }
 
-        System.out.println("\nПрацівники, відсортовані за ПІБ:");
-        printList(company.getSortedEmployees(), company);
+        while (true) {
+            System.out.println("\n Оберіть критерій сортування:");
+            System.out.println("1. Сортувати за ПІБ (А-Я)");
+            System.out.println("2. Сортувати за зарплатою (за зростанням)");
+            System.out.println("3. Сортувати за стажем (за спаданням)");
+            System.out.println("4. Сортувати за типом працівника");
+            System.out.println("0. Повернутися в головне меню");
+            System.out.print("Виберіть критерій: ");
+
+            String choice = scanner.nextLine().trim();
+
+            switch (choice) {
+                case "1":
+                    printSorted(company, EmployeeComparators.byName(), "за ПІБ");
+                    break;
+                case "2":
+                    printSorted(company, EmployeeComparators.bySalary(), "за зарплатою");
+                    break;
+                case "3":
+                    printSorted(company, EmployeeComparators.byExperienceDesc(), "за стажем");
+                    break;
+                case "4":
+                    printSorted(company, EmployeeComparators.byType(), "за типом");
+                    break;
+                case "0":
+                    System.out.println("Повернення до головного меню");
+                    return;
+                default:
+                    System.out.println("Помилка! Виберіть пункт від 0 до 4");
+            }
+        }
+    }
+
+    private static void printSorted(Company company, Comparator<Employee> comparator,
+                                    String title) {
+        System.out.println("\nПрацівники, відсортовані " + title + ":");
+        printList(company.getSortedEmployees(comparator), company);
     }
 
     private static void printList(ArrayList<Employee> list, Company company) {
