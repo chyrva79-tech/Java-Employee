@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS employees (
+    id SERIAL PRIMARY KEY,
+    employee_type VARCHAR(30) NOT NULL,
+    full_name VARCHAR(100) NOT NULL,
+    position VARCHAR(30) NOT NULL,
+    salary NUMERIC(12, 2) NOT NULL CHECK (salary >= 0),
+    experience INTEGER NOT NULL CHECK (experience >= 0),
+    age INTEGER NOT NULL CHECK (age BETWEEN 16 AND 100),
+    email VARCHAR(100) NOT NULL,
+    quantity INTEGER NOT NULL CHECK (quantity > 0),
+    contract_months INTEGER,
+    customer VARCHAR(100),
+    vacation_days INTEGER,
+    annual_bonus NUMERIC(12, 2),
+    university VARCHAR(100),
+    stipend NUMERIC(12, 2),
+    team_size INTEGER,
+    bonus_per_member NUMERIC(12, 2),
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
