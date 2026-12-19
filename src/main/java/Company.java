@@ -1,5 +1,6 @@
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 
 public class Company {
     private static final int MAX_TEXT_LENGTH = 100;
@@ -60,6 +61,16 @@ public class Company {
     public ArrayList<Employee> getSortedEmployees() {
         ArrayList<Employee> sorted = new ArrayList<>(employees);
         Collections.sort(sorted);
+        return sorted;
+    }
+
+    public ArrayList<Employee> getSortedEmployees(Comparator<Employee> comparator) {
+        if (comparator == null) {
+            throw new IllegalArgumentException("Критерій сортування не задано");
+        }
+
+        ArrayList<Employee> sorted = new ArrayList<>(employees);
+        Collections.sort(sorted, comparator);
         return sorted;
     }
 
