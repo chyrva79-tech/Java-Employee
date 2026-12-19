@@ -36,10 +36,10 @@ public class Company {
 
     public boolean addNewEmployee(Employee emp, int quantity) {
         if (emp == null) {
-            throw new IllegalArgumentException("Працівник не може бути порожнім");
+            throw new InvalidFieldValueException("Працівник не може бути порожнім");
         }
         if (quantity <= 0) {
-            throw new IllegalArgumentException("Кількість повинна бути більшою за нуль");
+            throw new InvalidFieldValueException("Кількість повинна бути більшою за нуль");
         }
 
         int index = employees.indexOf(emp);
@@ -67,7 +67,7 @@ public class Company {
 
     public ArrayList<Employee> getSortedEmployees(Comparator<Employee> comparator) {
         if (comparator == null) {
-            throw new IllegalArgumentException("Критерій сортування не задано");
+            throw new InvalidFieldValueException("Критерій сортування не задано");
         }
 
         ArrayList<Employee> sorted = new ArrayList<>(employees);
@@ -160,25 +160,26 @@ public class Company {
 
     public static UUID parseUuid(String text) {
         if (text == null || text.trim().isEmpty()) {
-            throw new IllegalArgumentException("UUID не може бути порожнім");
+            throw new InvalidFieldValueException("UUID не може бути порожнім");
         }
 
         try {
             return UUID.fromString(text.trim());
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Некоректний формат UUID: " + text.trim());
+            throw new InvalidFieldValueException("Некоректний формат UUID: " + text.trim());
         }
     }
 
     public boolean update(Employee existingObject, Employee newObject) {
         if (existingObject == null || newObject == null) {
-            throw new IllegalArgumentException("Працівник не може бути порожнім");
+            throw new InvalidFieldValueException("Працівник не може бути порожнім");
         }
 
         int index = employees.indexOf(existingObject);
 
         if (index < 0) {
-            return false;
+            throw new ObjectNotFoundException("Працівника " + existingObject.getFullName()
+                    + " не знайдено в компанії");
         }
 
         int sameIndex = employees.indexOf(newObject);
@@ -197,13 +198,14 @@ public class Company {
 
     public boolean delete(Employee existingObject) {
         if (existingObject == null) {
-            throw new IllegalArgumentException("Працівник не може бути порожнім");
+            throw new InvalidFieldValueException("Працівник не може бути порожнім");
         }
 
         int index = employees.indexOf(existingObject);
 
         if (index < 0) {
-            return false;
+            throw new ObjectNotFoundException("Працівника " + existingObject.getFullName()
+                    + " не знайдено в компанії");
         }
 
         employees.remove(index);
@@ -217,10 +219,10 @@ public class Company {
 
     private static String checkText(String value, String fieldName) {
         if (value == null || value.trim().isEmpty()) {
-            throw new IllegalArgumentException(fieldName + " не може бути порожньою");
+            throw new InvalidFieldValueException(fieldName + " не може бути порожньою");
         }
         if (value.trim().length() > MAX_TEXT_LENGTH) {
-            throw new IllegalArgumentException(fieldName + " не може бути довшою за "
+            throw new InvalidFieldValueException(fieldName + " не може бути довшою за "
                     + MAX_TEXT_LENGTH + " символів");
         }
         return value.trim();

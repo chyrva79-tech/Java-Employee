@@ -41,7 +41,7 @@ public abstract class Employee implements Comparable<Employee>, Identifiable {
 
     private static Employee requireNotNull(Employee other) {
         if (other == null) {
-            throw new IllegalArgumentException(
+            throw new InvalidFieldValueException(
                     "Не можна скопіювати порожнього працівника");
         }
         return other;
@@ -70,7 +70,7 @@ public abstract class Employee implements Comparable<Employee>, Identifiable {
 
     public void setPosition(Position position) {
         if (position == null) {
-            throw new IllegalArgumentException("Посаду не вказано");
+            throw new InvalidFieldValueException("Посаду не вказано");
         }
         this.position = position;
     }
@@ -81,7 +81,7 @@ public abstract class Employee implements Comparable<Employee>, Identifiable {
 
     public void setSalary(double salary) {
         if (!Double.isFinite(salary) || salary < 0) {
-            throw new IllegalArgumentException("Зарплата не може бути від'ємною");
+            throw new InvalidFieldValueException("Зарплата не може бути від'ємною");
         }
         this.salary = salary;
     }
@@ -92,7 +92,7 @@ public abstract class Employee implements Comparable<Employee>, Identifiable {
 
     public void setExperience(int experience) {
         if (experience < 0 || experience > MAX_EXPERIENCE) {
-            throw new IllegalArgumentException(
+            throw new InvalidFieldValueException(
                     "Стаж має бути від 0 до " + MAX_EXPERIENCE + " років");
         }
         this.experience = experience;
@@ -104,7 +104,7 @@ public abstract class Employee implements Comparable<Employee>, Identifiable {
 
     public void setAge(int age) {
         if (age < MIN_AGE || age > MAX_AGE) {
-            throw new IllegalArgumentException(
+            throw new InvalidFieldValueException(
                     "Вік має бути від " + MIN_AGE + " до " + MAX_AGE);
         }
         this.age = age;
@@ -116,7 +116,7 @@ public abstract class Employee implements Comparable<Employee>, Identifiable {
 
     public void setEmail(String email) {
         if (email == null || email.trim().isEmpty()) {
-            throw new IllegalArgumentException("Email не може бути порожнім");
+            throw new InvalidFieldValueException("Email не може бути порожнім");
         }
 
         String value = email.trim();
@@ -127,7 +127,7 @@ public abstract class Employee implements Comparable<Employee>, Identifiable {
                 || atIndex != value.lastIndexOf('@')
                 || dotIndex < atIndex + 2
                 || dotIndex == value.length() - 1) {
-            throw new IllegalArgumentException(
+            throw new InvalidFieldValueException(
                     "Некоректний email (приклад: name@gmail.com)");
         }
         this.email = value;
@@ -135,11 +135,11 @@ public abstract class Employee implements Comparable<Employee>, Identifiable {
 
     private static String checkText(String value, String fieldName) {
         if (value == null || value.trim().isEmpty()) {
-            throw new IllegalArgumentException(
+            throw new InvalidFieldValueException(
                     "Поле \"" + fieldName + "\" не може бути порожнім");
         }
         if (value.trim().length() > MAX_TEXT_LENGTH) {
-            throw new IllegalArgumentException("Поле \"" + fieldName
+            throw new InvalidFieldValueException("Поле \"" + fieldName
                     + "\" не може бути довшим за " + MAX_TEXT_LENGTH + " символів");
         }
         return value.trim();
@@ -204,7 +204,7 @@ public abstract class Employee implements Comparable<Employee>, Identifiable {
     @Override
     public int compareTo(Employee other) {
         if (other == null) {
-            throw new IllegalArgumentException("Не можна порівняти з null");
+            throw new InvalidFieldValueException("Не можна порівняти з null");
         }
 
         int result = NAME_COLLATOR.compare(fullName, other.fullName);

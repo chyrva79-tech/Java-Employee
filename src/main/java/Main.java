@@ -58,8 +58,8 @@ public class Main {
 
     private static void printHeader() {
         System.out.println("==============================================");
-        System.out.println(" Практична робота №17");
-        System.out.println(" Модифікація та видалення елементів колекції");
+        System.out.println(" Лабораторна робота №18");
+        System.out.println(" Власні винятки та автотести для їх перевірки");
         System.out.println(" Варіант 4: клас Employee");
         System.out.println("==============================================");
     }
@@ -243,14 +243,13 @@ public class Main {
                     changed.setEmail(readText(scanner, "Новий email: "));
             }
 
-            if (company.update(original, changed)) {
-                System.out.println("Працівника оновлено:");
-                System.out.println("   " + changed);
-            } else {
-                System.out.println("Працівника не знайдено");
-            }
-        } catch (IllegalArgumentException e) {
+            company.update(original, changed);
+            System.out.println("Працівника оновлено:");
+            System.out.println("   " + changed);
+        } catch (InvalidFieldValueException e) {
             System.out.println("Помилка! " + e.getMessage() + ". Дані не змінено");
+        } catch (ObjectNotFoundException e) {
+            System.out.println("Помилка! " + e.getMessage());
         }
     }
 
@@ -270,11 +269,12 @@ public class Main {
             return;
         }
 
-        if (company.delete(employee)) {
+        try {
+            company.delete(employee);
             System.out.println("Працівника видалено. Залишилось працівників: "
                     + company.getEmployeeCount());
-        } else {
-            System.out.println("Працівника не знайдено");
+        } catch (ObjectNotFoundException e) {
+            System.out.println("Помилка! " + e.getMessage());
         }
     }
 
