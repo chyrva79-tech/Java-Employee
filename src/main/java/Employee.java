@@ -1,14 +1,16 @@
 import java.text.Collator;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.UUID;
 
-public abstract class Employee implements Comparable<Employee> {
+public abstract class Employee implements Comparable<Employee>, Identifiable {
     private static final Collator NAME_COLLATOR = createCollator();
     private static final int MIN_AGE = 16;
     private static final int MAX_AGE = 100;
     private static final int MAX_EXPERIENCE = 70;
     private static final int MAX_TEXT_LENGTH = 100;
 
+    private final UUID uuid = UUID.randomUUID();
     private String fullName;
     private Position position;
     private double salary;
@@ -37,6 +39,15 @@ public abstract class Employee implements Comparable<Employee> {
                     "Не можна скопіювати порожнього працівника");
         }
         return other;
+    }
+
+    @Override
+    public UUID getUuid() {
+        return uuid;
+    }
+
+    public String getShortInfo() {
+        return getClass().getSimpleName() + ": " + fullName + " | UUID: " + uuid;
     }
 
     public String getFullName() {
@@ -155,7 +166,8 @@ public abstract class Employee implements Comparable<Employee> {
                 + "', salary=" + salary
                 + ", experience=" + experience
                 + ", age=" + age
-                + ", email='" + email + "'}";
+                + ", email='" + email
+                + "', uuid=" + uuid + "}";
     }
 
     @Override
