@@ -1,6 +1,9 @@
+import java.text.Collator;
+import java.util.Locale;
 import java.util.Objects;
 
-public abstract class Employee {
+public abstract class Employee implements Comparable<Employee> {
+    private static final Collator NAME_COLLATOR = createCollator();
     private static final int MIN_AGE = 16;
     private static final int MAX_AGE = 100;
     private static final int MAX_EXPERIENCE = 70;
@@ -178,5 +181,35 @@ public abstract class Employee {
     @Override
     public int hashCode() {
         return Objects.hash(fullName, position, salary, experience, age, email);
+    }
+
+    @Override
+    public int compareTo(Employee other) {
+        if (other == null) {
+            throw new IllegalArgumentException("Не можна порівняти з null");
+        }
+
+        int result = NAME_COLLATOR.compare(fullName, other.fullName);
+        if (result != 0) {
+            return result;
+        }
+
+        result = getClass().getSimpleName().compareTo(other.getClass().getSimpleName());
+        if (result != 0) {
+            return result;
+        }
+
+        result = email.compareToIgnoreCase(other.email);
+        if (result != 0) {
+            return result;
+        }
+
+        return Integer.compare(age, other.age);
+    }
+
+    private static Collator createCollator() {
+        Collator collator = Collator.getInstance(Locale.forLanguageTag("uk-UA"));
+        collator.setStrength(Collator.SECONDARY);
+        return collator;
     }
 }
