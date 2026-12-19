@@ -52,10 +52,9 @@ public class Main {
 
     private static void printHeader() {
         System.out.println("==============================================");
-        System.out.println(" Практична робота №14");
-        System.out.println(" Внутрішні класи, інтерфейс Comparator");
+        System.out.println(" Практична робота №16");
+        System.out.println(" UUID, інтерфейс Identifiable, JavaFX GUI");
         System.out.println(" Варіант 4: клас Employee");
-        System.out.println(" Виконав: ПІБ, група");
         System.out.println("==============================================");
     }
 
@@ -214,7 +213,7 @@ public class Main {
     private static void printList(ArrayList<Employee> list, Company company) {
         int index = 1;
         for (Employee employee : list) {
-            System.out.println(index++ + ". " + employee.getTypeName());
+            System.out.println(index++ + ". " + employee.getShortInfo());
             System.out.println("   " + employee);
             System.out.println("   Кількість ставок: " + company.getQuantity(employee)
                     + ", річний дохід: " + employee.calculateAnnualIncome());
@@ -228,6 +227,7 @@ public class Main {
             System.out.println("2. За типом працівника");
             System.out.println("3. За посадою");
             System.out.println("4. За діапазоном зарплати");
+            System.out.println("5. За UUID");
             System.out.println("0. Повернутися до головного меню");
             System.out.print("Виберіть критерій: ");
 
@@ -246,11 +246,14 @@ public class Main {
                 case "4":
                     runSearchBySalary(scanner, company);
                     break;
+                case "5":
+                    runSearchByUuid(scanner, company);
+                    break;
                 case "0":
                     System.out.println("Повернення до головного меню");
                     return;
                 default:
-                    System.out.println("Помилка! Виберіть пункт від 0 до 4");
+                    System.out.println("Помилка! Виберіть пункт від 0 до 5");
             }
         }
     }
@@ -295,6 +298,24 @@ public class Main {
             return;
         }
         printSearchResults(company.searchBySalaryRange(min, max), company);
+    }
+
+    private static void runSearchByUuid(Scanner scanner, Company company) {
+        String text = readText(scanner, "Введіть UUID: ");
+
+        try {
+            Employee found = company.findByUuid(text);
+
+            if (found == null) {
+                System.out.println("Об'єкт з таким UUID не знайдено");
+                return;
+            }
+
+            System.out.println("Знайдено: " + found.getTypeName());
+            System.out.println("   " + found);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Помилка! " + e.getMessage());
+        }
     }
 
     private static void printSearchResults(ArrayList<Employee> results, Company company) {

@@ -1,6 +1,7 @@
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.UUID;
 
 public class Company {
     private static final int MAX_TEXT_LENGTH = 100;
@@ -138,6 +139,35 @@ public class Company {
             }
         }
         return result;
+    }
+
+    public Employee findByUuid(UUID uuid) {
+        if (uuid == null) {
+            return null;
+        }
+
+        for (Employee employee : employees) {
+            if (employee.getUuid().equals(uuid)) {
+                return employee;
+            }
+        }
+        return null;
+    }
+
+    public Employee findByUuid(String text) {
+        return findByUuid(parseUuid(text));
+    }
+
+    public static UUID parseUuid(String text) {
+        if (text == null || text.trim().isEmpty()) {
+            throw new IllegalArgumentException("UUID не може бути порожнім");
+        }
+
+        try {
+            return UUID.fromString(text.trim());
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Некоректний формат UUID: " + text.trim());
+        }
     }
 
     public String toFileString() {
